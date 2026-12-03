@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/GeoStreets_gdb/FeatureServer/0/query?outFields=*&where=1%3D1&outSR=4326&f=geojson
 # Destination postGIS table: mdc_streets
 #
-# Created by etl() on 2026-10-17 21:37:31
+# Created by etl() on 2026-12-01 22:58:42
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -53,6 +53,7 @@ if [[ $do_update = 1 ]]; then
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi
   done
+  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_streets.geojson 2>&1
   # record download datestamp
   echo $(date '+%F %T') > datestamp
 fi

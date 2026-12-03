@@ -10,6 +10,7 @@
   "tile_zoom": ["14", "18"],
   "local_epsg": "EPSG:4326",
   "derive": ["geotiff"],
+  "service": ["\u00a0"],
   "source": "https://step.esa.int/auxdata/dem/SRTMGL1/",
   "file": ["tz_magu_dem_srtm"],
   "extension": "zip",

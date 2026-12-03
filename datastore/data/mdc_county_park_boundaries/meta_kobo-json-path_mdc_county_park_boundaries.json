@@ -51,7 +51,7 @@
     "epsg": 4326,
     "extent": "ENVELOPE(-80.536021,-80.116539,25.973779,25.411217)",
     "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_county_park_boundaries/download -p /data/mdc_county_park_boundaries/etl\nchmod -R 777 /data/mdc_county_park_boundaries\ncd /data/mdc_county_park_boundaries\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_county_park_boundaries.geojson 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CountyParkBoundaries_PROS_View_for_ALWAYS_ON/FeatureServer/1/query?outFields=*&where=1%3D1&spatialRefId=4326&f=geojson' 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_county_park_boundaries.geojson -nlt multipolygon -nln mdc_county_park_boundaries\necho success: mdc_county_park_boundaries.geojson loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_county_park_boundaries\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_county_park_boundaries DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_county_park_boundaries',\n  'geom_local', 2236, 'multipolygon', 2\n);\nUPDATE mdc_county_park_boundaries\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),2236)));\nCREATE INDEX mdc_county_park_boundaries_geom_local_idx\n  ON mdc_county_park_boundaries\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_county_park_boundaries/download -p /data/mdc_county_park_boundaries/etl\nchmod -R 777 /data/mdc_county_park_boundaries\ncd /data/mdc_county_park_boundaries\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_county_park_boundaries.geojson 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CountyParkBoundaries_PROS_View_for_ALWAYS_ON/FeatureServer/1/query?outFields=*&where=1%3D1&spatialRefId=4326&f=geojson' 2>&1\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_county_park_boundaries.geojson 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_county_park_boundaries.geojson -nlt multipolygon -nln mdc_county_park_boundaries\necho success: mdc_county_park_boundaries.geojson loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_county_park_boundaries\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_county_park_boundaries DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_county_park_boundaries',\n  'geom_local', 2236, 'multipolygon', 2\n);\nUPDATE mdc_county_park_boundaries\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),2236)));\nCREATE INDEX mdc_county_park_boundaries_geom_local_idx\n  ON mdc_county_park_boundaries\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
     "processor": "GDSC automation (see Process Step)",
     "point_of_contact_group": [
       {
@@ -77,9 +77,7 @@
         "attribute_name": "objectid",
         "attribute_description": "Unique object identifer",
         "attribute_source": "Esri",
-        "attribute_type": "int4",
-        "attribute_min_value": "1",
-        "attribute_max_value": "310",
+        "attribute_type": "oid",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -87,7 +85,7 @@
         "attribute_name": "folio",
         "attribute_description": "Folio identifier",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -95,7 +93,7 @@
         "attribute_name": "id",
         "attribute_description": "Unique identifier",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -103,7 +101,7 @@
         "attribute_name": "name",
         "attribute_description": "Name of park facility",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -111,7 +109,7 @@
         "attribute_name": "address",
         "attribute_description": "Address of facility",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -119,7 +117,7 @@
         "attribute_name": "city",
         "attribute_description": "City of park facility",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -127,7 +125,7 @@
         "attribute_name": "zipcode",
         "attribute_description": "Zipcode of park facility",
         "attribute_source": "MDC",
-        "attribute_type": "int4",
+        "attribute_type": "integer",
         "attribute_min_value": "33013",
         "attribute_max_value": "33196",
         "attribute_start_date": "2025-02-01",
@@ -137,7 +135,6 @@
         "attribute_name": "phone",
         "attribute_description": "Phone number of facility",
         "attribute_source": "numeric",
-        "attribute_type": "varchar",
         "attribute_max_value": "2025-02-01",
         "attribute_start_date": "2025-06-30"
       },
@@ -145,7 +142,7 @@
         "attribute_name": "class",
         "attribute_description": "classification of facility",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -153,9 +150,9 @@
         "attribute_name": "totacre",
         "attribute_description": "Total acres",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_min_value": "0.109999999403954",
-        "attribute_max_value": "903.9",
+        "attribute_type": "numeric",
+        "attribute_min_value": "0",
+        "attribute_max_value": "904",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -163,7 +160,7 @@
         "attribute_name": "type",
         "attribute_description": "type of facility",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -171,7 +168,7 @@
         "attribute_name": "develop",
         "attribute_description": "Developed or not",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "boolean",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -179,7 +176,7 @@
         "attribute_name": "natarea",
         "attribute_description": "Natural area",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "string",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -187,7 +184,7 @@
         "attribute_name": "pkschool",
         "attribute_description": "Whether or not facility is within a preschool",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "boolean",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -195,7 +192,7 @@
         "attribute_name": "wifi",
         "attribute_description": "Whether or not facility has wifi",
         "attribute_source": "MDC",
-        "attribute_type": "varchar",
+        "attribute_type": "boolean",
         "attribute_start_date": "2025-02-01",
         "attribute_end_date": "2025-06-30"
       },
@@ -233,7 +230,8 @@
       }
     ],
     "status": "draft",
-    "disclaimer": "Miami-Dade County provides this data for use \"as is\". The areas depicted by this map/data are approximate, and are not accurate to surveying or engineering standards. The maps/data shown here are for illustration purposes only and are not suitable for site-specific decision making. Information found here should not be used for making financial or any other commitments. Miami-Dade County provides this information with the understanding that it is not guaranteed to be accurate, correct or complete and conclusions drawn from such information are the sole responsibility of the user. While every effort has been made to ensure the accuracy, correctness and timeliness of materials presented, Miami-Dade County assumes no responsibility for errors or omissions, even if Miami-Dade County is advised of the possibility of such damage."
+    "disclaimer": "Miami-Dade County provides this data for use \"as is\". The areas depicted by this map/data are approximate, and are not accurate to surveying or engineering standards. The maps/data shown here are for illustration purposes only and are not suitable for site-specific decision making. Information found here should not be used for making financial or any other commitments. Miami-Dade County provides this information with the understanding that it is not guaranteed to be accurate, correct or complete and conclusions drawn from such information are the sole responsibility of the user. While every effort has been made to ensure the accuracy, correctness and timeliness of materials presented, Miami-Dade County assumes no responsibility for errors or omissions, even if Miami-Dade County is advised of the possibility of such damage.",
+    "service_definition": "API|arcgis|query"
   },
   "etl_group": {
     "source": "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CountyParkBoundaries_PROS_View_for_ALWAYS_ON/FeatureServer/1/query?outFields=*&where=1%3D1&spatialRefId=4326&f=geojson",
@@ -246,14 +244,14 @@
     "download": "wget",
     "table_name": "mdc_county_park_boundaries",
     "format": "geojson",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-05 22:05:50",
     "update_frequency": "6 months",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:52:48",
+  "_submission_time": "2026-12-01 22:57:58",
   "meta": {
-    "instanceID": "1b991465-d21c-4a45-b9ec-13642089720"
+    "instanceID": "005d2850-8cdc-418a-bb7a-29907325248"
   }
 }

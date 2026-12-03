@@ -1,0 +1,210 @@
+{
+  "control_group": {
+    "id": 167
+  },
+  "dublin_core_group": {
+    "title": "\u00c1rea de Conservaci\u00f3n Privada Huayhuash (SERNANP)",
+    "creator_group": [
+      {
+        "creator_name": "SERNANP"
+      }
+    ],
+    "url": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/3",
+    "publisher_group": [
+      {
+        "publisher_name": "SERNANP"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Per\u00fa",
+        "coverage_identifier": "3932488",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "publication_date": "2025-02-28",
+    "description": "Representa aquellos espacios geogr\u00e1ficos que ha solicitud de sus propietarios han sido reconocidos como \u00e1reas protegidas privadas mediante un Resoluci\u00f3n Ministerial, con el prop\u00f3sito de conservar diversidad biol\u00f3gica y que son administrados por los propietarios de dichos predios.",
+    "provenance": "SERNANP",
+    "subject_group": [
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Per\u00fa "
+      },
+      {
+        "subject_term": " \u00c1rea de Conservaci\u00f3n Privada"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "multipolygon",
+    "epsg": 4326,
+    "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_areaprivada_sernanp/download -p /data/hh_areaprivada_sernanp/etl\nchmod -R 777 /data/hh_areaprivada_sernanp\ncd /data/hh_areaprivada_sernanp\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_areaprivada_sernanp download/hh_areaprivada_sernanp.json 'https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/3/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_areaprivada_sernanp.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_areaprivada_sernanp.json -nlt multipolygon -nln hh_areaprivada_sernanp\necho success: hh_areaprivada_sernanp.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_areaprivada_sernanp\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_areaprivada_sernanp DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_areaprivada_sernanp',\n  'geom_local', 5387, 'multipolygon', 2\n);\nUPDATE hh_areaprivada_sernanp\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\nCREATE INDEX hh_areaprivada_sernanp_geom_local_idx\n  ON hh_areaprivada_sernanp\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_areaprivada_sernanp/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_areaprivada_sernanp.shp PG:\"<postgres connection>\" hh_areaprivada_sernanp\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_areaprivada_sernanp.shp.tar.gz\ntar -czf derived/hh_areaprivada_sernanp.shp.tar.gz meta_dcat_hh_areaprivada_sernanp.json -C derived hh_areaprivada_sernanp.shp hh_areaprivada_sernanp.prj hh_areaprivada_sernanp.shx hh_areaprivada_sernanp.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_areaprivada_sernanp.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_areaprivada_sernanp.gpkg PG:\"<postgres connection>\" -select \"objectid,acp_codi,acp_nomb,acp_suleg,acp_balec,acp_felec,acp_balem,acp_felem,acp_fecad,acp_ubpo,acp_titu,acp_tipro,acp_tirec,acp_pareg,shape,met_link,acp_id,geom\" hh_areaprivada_sernanp\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_areaprivada_sernanp.gpkg.tar.gz\ntar -czf derived/hh_areaprivada_sernanp.gpkg.tar.gz meta_dcat_hh_areaprivada_sernanp.json -C derived hh_areaprivada_sernanp.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_areaprivada_sernanp.json\nogr2ogr -f GeoJSON -overwrite derived/hh_areaprivada_sernanp.json PG:\"<postgres connection>\" -select \"objectid,acp_codi,acp_nomb,acp_suleg,acp_balec,acp_felec,acp_balem,acp_felem,acp_fecad,acp_ubpo,acp_titu,acp_tipro,acp_tirec,acp_pareg,shape,met_link,acp_id,geom\" hh_areaprivada_sernanp\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_areaprivada_sernanp.geojson.tar.gz\ntar -czf derived/hh_areaprivada_sernanp.geojson.tar.gz meta_dcat_hh_areaprivada_sernanp.json -C derived hh_areaprivada_sernanp.json\n\n# Move into correct directory\ncd /data/hh_areaprivada_sernanp/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      {
+        "contact_name": "Timothy B. Norris",
+        "contact_last_name": "Norris",
+        "contact_first_name": "Timothy",
+        "contact_email": "tnorris@miami.edu",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/"
+      }
+    ]
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "objectid"
+      },
+      {
+        "value_field": "acp_codi"
+      },
+      {
+        "value_field": "acp_nomb"
+      },
+      {
+        "value_field": "acp_suleg"
+      },
+      {
+        "value_field": "acp_balec"
+      },
+      {
+        "value_field": "acp_felec"
+      },
+      {
+        "value_field": "acp_balem"
+      },
+      {
+        "value_field": "acp_felem"
+      },
+      {
+        "value_field": "acp_fecad"
+      },
+      {
+        "value_field": "acp_ubpo"
+      },
+      {
+        "value_field": "acp_titu"
+      },
+      {
+        "value_field": "acp_tipro"
+      },
+      {
+        "value_field": "acp_tirec"
+      },
+      {
+        "value_field": "acp_pareg"
+      },
+      {
+        "value_field": "shape"
+      },
+      {
+        "value_field": "met_link"
+      },
+      {
+        "value_field": "acp_id"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "objectid"
+      },
+      {
+        "attribute_name": "acp_codi"
+      },
+      {
+        "attribute_name": "acp_nomb"
+      },
+      {
+        "attribute_name": "acp_suleg"
+      },
+      {
+        "attribute_name": "acp_balec"
+      },
+      {
+        "attribute_name": "acp_felec"
+      },
+      {
+        "attribute_name": "acp_balem"
+      },
+      {
+        "attribute_name": "acp_felem"
+      },
+      {
+        "attribute_name": "acp_fecad"
+      },
+      {
+        "attribute_name": "acp_ubpo"
+      },
+      {
+        "attribute_name": "acp_titu"
+      },
+      {
+        "attribute_name": "acp_tipro"
+      },
+      {
+        "attribute_name": "acp_tirec"
+      },
+      {
+        "attribute_name": "acp_pareg"
+      },
+      {
+        "attribute_name": "shape"
+      },
+      {
+        "attribute_name": "met_link"
+      },
+      {
+        "attribute_name": "acp_id"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_areaprivada_sernanp/",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/3/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_areaprivada_sernanp"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_areaprivada_sernanp",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:19:06",
+    "update_frequency": "As Needed",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:19:06",
+  "meta": {
+    "instanceID": "3f347839-31ed-4cc5-99ac-51323697075"
+  }
+}

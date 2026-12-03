@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "raster",
+  "bands": ["30-meter percent tree cover"],
+  "pixel_size": 30.0,
+  "pixel_dimension": "meters",
+  "epsg": "EPSG:5070",
+  "extent": "ENVELOPE(-2493045.0,2342655.0,3310005.0,177285.0)",
+  "attributes": ["tcc;Percent Tree Canopy Cover;derived from LandSat;float;percent;0;100"],
+  "local_epsg": "EPSG:5070",
+  "source": "https://www.mrlc.gov/downloads/sciweb1/shared/mrlc/data-bundles/nlcd_tcc_CONUS_2021_v2021-4.zip",
+  "file": ["us_2021_nlcd_tcc_v4", "nlcd_tcc_conus_2021_v2021-4"],
+  "extension": "zip",
+  "download": "local",
+  "table": "us_2021_nlcd_tcc_v4",
+  "format": "tif",
+  "etl_parameters": "-t 256x256",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T22:16:12Z",
+  "update_frequency": "Never",
+  "checksum": "TBD"
+}

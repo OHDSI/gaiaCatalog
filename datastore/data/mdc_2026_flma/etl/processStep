@@ -15,6 +15,8 @@ cd /data/mdc_2026_flma
 # set update flag based on last update and update frequency
 do_update=0 if date() < last_update + update_frequency else do_update = 1
 
+# load fl_2026_flma as dependency (see fl_2026_flma for details).
+
 # Create copy of geom dependency
 pg_dump -d $POSTGRES_DB -U $POSTGRES_USER -p $POSTGRES_PORT -h gaia-db -t fl_2026_flma | sed 's/fl_2026_flma/mdc_2026_flma/g' | psql -d $POSTGRES_DB -U $POSTGRES_USER -p $POSTGRES_PORT -h gaia-db 
 

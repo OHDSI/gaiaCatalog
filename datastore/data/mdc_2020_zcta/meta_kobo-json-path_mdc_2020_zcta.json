@@ -70,9 +70,9 @@
     "structure": "vector",
     "geometry": "multipolygon",
     "epsg": 4269,
-    "extent": "ENVELOPE(-81.384489,-80.110192,26.172879,25.034431)",
+    "extent": "ENVELOPE(-176.696692,145.830505,71.341324,-14.373776)",
     "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_2020_zcta/download -p /data/mdc_2020_zcta/etl\nchmod -R 777 /data/mdc_2020_zcta\ncd /data/mdc_2020_zcta\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# clip as per custom parameters\npsql -d gaiacore -U postgres -p 5432 -h gaia-db -c \"\nCREATE TABLE mdc_2020_zcta AS\nSELECT us_2020_zcta.ogc_fid, us_2020_zcta.geoid20, us_2020_zcta.zcta5ce20, us_2020_zcta.classfp20, us_2020_zcta.mtfcc20, us_2020_zcta.aland20, us_2020_zcta.awater20, us_2020_zcta.funcstat20, us_2020_zcta.intptlat20, us_2020_zcta.intptlon20, us_2020_zcta.geom\nFROM us_2020_zcta\nJOIN us_2020_county_tl on ST_Intersects(us_2020_zcta.geom, us_2020_county_tl.geom)\nWHERE us_2020_county_tl.geoid = '12086';\nCOMMIT;\"\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_2020_zcta DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_2020_zcta',\n  'geom_local', 4269, 'multipolygon', 2\n);\nUPDATE mdc_2020_zcta\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),4269)));\nCREATE INDEX mdc_2020_zcta_geom_local_idx\n  ON mdc_2020_zcta\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_2020_zcta/download -p /data/mdc_2020_zcta/etl\nchmod -R 777 /data/mdc_2020_zcta\ncd /data/mdc_2020_zcta\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# load us_2020_zcta as dependency (see us_2020_zcta for details).\n\n# load us_2020_county_tl as dependency (see us_2020_county_tl for details).\n\n# clip as per custom parameters\npsql -d gaiacore -U postgres -p 5432 -h gaia-db -c \"\nCREATE TABLE mdc_2020_zcta AS\nSELECT us_2020_zcta.ogc_fid, us_2020_zcta.geoid20, us_2020_zcta.zcta5ce20, us_2020_zcta.classfp20, us_2020_zcta.mtfcc20, us_2020_zcta.aland20, us_2020_zcta.awater20, us_2020_zcta.funcstat20, us_2020_zcta.intptlat20, us_2020_zcta.intptlon20, us_2020_zcta.geom\nFROM us_2020_zcta\nJOIN us_2020_county_tl on ST_Intersects(us_2020_zcta.geom, us_2020_county_tl.geom)\nWHERE us_2020_county_tl.geoid = '12086';\nCOMMIT;\"\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_2020_zcta DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_2020_zcta',\n  'geom_local', 4269, 'multipolygon', 2\n);\nUPDATE mdc_2020_zcta\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),4269)));\nCREATE INDEX mdc_2020_zcta_geom_local_idx\n  ON mdc_2020_zcta\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
     "processor": "GDSC automation (see Process Step)",
     "point_of_contact_group": [
       {
@@ -130,10 +130,8 @@
         "attribute_name": "ogc_fid",
         "attribute_description": "object ID",
         "attribute_source": "internal",
-        "attribute_type": "int4",
-        "attribute_unit": "id",
-        "attribute_min_value": "117",
-        "attribute_max_value": "24426"
+        "attribute_type": "varchar",
+        "attribute_unit": "id"
       },
       {
         "attribute_name": "geoid20",
@@ -167,19 +165,15 @@
         "attribute_name": "aland20",
         "attribute_description": "Area of land in square feet",
         "attribute_source": "Census",
-        "attribute_type": "numeric",
-        "attribute_unit": "Square Feet",
-        "attribute_min_value": "35050.00",
-        "attribute_max_value": "3038252240.00"
+        "attribute_type": "int4",
+        "attribute_unit": "Square Feet"
       },
       {
         "attribute_name": "awater20",
         "attribute_description": "Area of water in square feet",
         "attribute_source": "Census",
-        "attribute_type": "numeric",
-        "attribute_unit": "Square Feet",
-        "attribute_min_value": "0.00",
-        "attribute_max_value": "227532787.00"
+        "attribute_type": "int4",
+        "attribute_unit": "Square Feet"
       },
       {
         "attribute_name": "funcstat20",
@@ -192,14 +186,14 @@
         "attribute_name": "intptlat20",
         "attribute_description": "NAD83 Latitude",
         "attribute_source": "Census",
-        "attribute_type": "varchar",
+        "attribute_type": "float",
         "attribute_unit": "Degrees Latitude"
       },
       {
         "attribute_name": "intptlon20",
         "attribute_description": "NAD83 Longitude",
         "attribute_source": "Census",
-        "attribute_type": "varchar",
+        "attribute_type": "float",
         "attribute_unit": "Degrees Longitude"
       }
     ]
@@ -241,14 +235,14 @@
     ],
     "custom_etl": "clip_vector",
     "custom_parameters": "geoid = '12086'",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-05 22:47:12",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-10 21:56:09",
+  "_submission_time": "2026-12-01 22:46:08",
   "meta": {
-    "instanceID": "d914e1e9-166a-4bb8-b842-b9366630965"
+    "instanceID": "73df9e6f-9b94-48ed-b6cd-c8210539583"
   }
 }

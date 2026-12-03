@@ -6,7 +6,7 @@
 # Data source: https://overpass-api.de/api/interpreter?data=nwr%5B%22waterway%22~%22river|stream%22%5D%28-10.7,-77.33,-9.8,-76.55%29;%28._;>;%29;out;
 # Destination postGIS table: hh_rios_arroyos_osm
 #
-# Created by etl() on 2026-10-17 21:43:13
+# Created by etl() on 2026-12-01 22:21:10
 # Do not edit directly
 
 # Move into corrrect directory and create derivative directory in data package on osgeo

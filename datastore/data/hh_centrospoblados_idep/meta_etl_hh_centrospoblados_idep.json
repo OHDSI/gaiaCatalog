@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "vector",
+  "geometry": "point",
+  "epsg": "EPSG:4326",
+  "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+  "fields": ["nom_poblad", "fuente", "c\u00f3digo", "cat_poblad", "dist", "prov", "dep", "c\u00f3d_int", "categoria", "x", "y", "n_busqda"],
+  "attributes": ["nom_poblad", "fuente", "c\u00f3digo", "cat_poblad", "dist", "prov", "dep", "c\u00f3d_int", "categoria", "x", "y", "n_busqda"],
+  "local_epsg": "EPSG:5387",
+  "derive": ["shp", "geojson", "gpkg"],
+  "service": ["API", "arcgis", "query"],
+  "source": "https://www.idep.gob.pe/geoportal/rest/services/DATOS_GEOESPACIALES/CENTROS_POBLADOS/FeatureServer/3/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson",
+  "file": ["hh_centrospoblados_idep"],
+  "extension": "json",
+  "download": "esri_recursive_ogr",
+  "table": "hh_centrospoblados_idep",
+  "format": "json",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T19:20:02Z",
+  "update_frequency": "As Needed",
+  "checksum": "TBD"
+}

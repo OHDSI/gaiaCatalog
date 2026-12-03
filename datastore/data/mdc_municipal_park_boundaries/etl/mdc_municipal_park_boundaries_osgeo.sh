@@ -6,7 +6,7 @@
 # Data source: https://opendata.arcgis.com/api/v3/datasets/16fe02a1defa45b28bf14a29fb5f0428_0/downloads/data?format=geojson&spatialRefId=4326&where=1%3D1
 # Destination postGIS table: mdc_municipal_park_boundaries
 #
-# Created by etl() on 2026-10-09 22:52:53
+# Created by etl() on 2026-12-01 22:58:33
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -53,6 +53,7 @@ if [[ $do_update = 1 ]]; then
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi
   done
+  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_municipal_park_boundaries.geojson 2>&1
   # record download datestamp
   echo $(date '+%F %T') > datestamp
 fi

@@ -1,0 +1,325 @@
+{
+  "control_group": {
+    "id": 174
+  },
+  "dublin_core_group": {
+    "title": "Catastro Minero Huayhuash (INGEMMET)",
+    "creator_group": [
+      {
+        "creator_name": "INGEMMET"
+      }
+    ],
+    "url": "https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer/0",
+    "publisher_group": [
+      {
+        "publisher_name": "INGEMMET"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Cordillera Huayhuash",
+        "coverage_identifier": "3938961",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "publication_date": "2025-02-27",
+    "description": "Un catastro minero digital se puede definir como un inventario de \u00e1reas mineras que cuenta con respaldos en forma gr\u00e1fica y alfanum\u00e9rica en una base de datos digital.",
+    "provenance": "INGEMMET",
+    "subject_group": [
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": "Catastro minero"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "multipolygon",
+    "epsg": 4326,
+    "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_catastrominero_ingemmet/download -p /data/hh_catastrominero_ingemmet/etl\nchmod -R 777 /data/hh_catastrominero_ingemmet\ncd /data/hh_catastrominero_ingemmet\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_catastrominero_ingemmet download/hh_catastrominero_ingemmet.json 'https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_catastrominero_ingemmet.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_catastrominero_ingemmet.json -nlt multipolygon -nln hh_catastrominero_ingemmet\necho success: hh_catastrominero_ingemmet.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_catastrominero_ingemmet\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_catastrominero_ingemmet DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_catastrominero_ingemmet',\n  'geom_local', 5387, 'multipolygon', 2\n);\nUPDATE hh_catastrominero_ingemmet\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\nCREATE INDEX hh_catastrominero_ingemmet_geom_local_idx\n  ON hh_catastrominero_ingemmet\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_catastrominero_ingemmet/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_catastrominero_ingemmet.shp PG:\"<postgres connection>\" hh_catastrominero_ingemmet\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_catastrominero_ingemmet.shp.tar.gz\ntar -czf derived/hh_catastrominero_ingemmet.shp.tar.gz meta_dcat_hh_catastrominero_ingemmet.json -C derived hh_catastrominero_ingemmet.shp hh_catastrominero_ingemmet.prj hh_catastrominero_ingemmet.shx hh_catastrominero_ingemmet.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_catastrominero_ingemmet.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_catastrominero_ingemmet.gpkg PG:\"<postgres connection>\" -select \"objectid,codigou,fec_denu,concesion,tit_conces,hectagis,estado,d_estado,hor_denu,carta,zona,demagis,observ,leyenda,estado_minem,resol_exti,fecha_resol_exti,desic_resol_ext,ubica_exp,califica,sustancia,depa,provi,distri,direccion,hasdatum,fecha_actualizacion,geom\" hh_catastrominero_ingemmet\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_catastrominero_ingemmet.gpkg.tar.gz\ntar -czf derived/hh_catastrominero_ingemmet.gpkg.tar.gz meta_dcat_hh_catastrominero_ingemmet.json -C derived hh_catastrominero_ingemmet.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_catastrominero_ingemmet.json\nogr2ogr -f GeoJSON -overwrite derived/hh_catastrominero_ingemmet.json PG:\"<postgres connection>\" -select \"objectid,codigou,fec_denu,concesion,tit_conces,hectagis,estado,d_estado,hor_denu,carta,zona,demagis,observ,leyenda,estado_minem,resol_exti,fecha_resol_exti,desic_resol_ext,ubica_exp,califica,sustancia,depa,provi,distri,direccion,hasdatum,fecha_actualizacion,geom\" hh_catastrominero_ingemmet\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_catastrominero_ingemmet.geojson.tar.gz\ntar -czf derived/hh_catastrominero_ingemmet.geojson.tar.gz meta_dcat_hh_catastrominero_ingemmet.json -C derived hh_catastrominero_ingemmet.json\n\n# Move into correct directory\ncd /data/hh_catastrominero_ingemmet/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      {
+        "contact_name": "Timothy B. Norris",
+        "contact_last_name": "Norris",
+        "contact_first_name": "Timothy",
+        "contact_email": "tnorris@miami.edu",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/"
+      }
+    ]
+  },
+  "cartography_group": {
+    "label": "concesion",
+    "values_group": [
+      {
+        "value_field": "objectid"
+      },
+      {
+        "value_field": "codigou"
+      },
+      {
+        "value_field": "fec_denu"
+      },
+      {
+        "value_field": "concesion"
+      },
+      {
+        "value_field": "tit_conces"
+      },
+      {
+        "value_field": "hectagis"
+      },
+      {
+        "value_field": "estado"
+      },
+      {
+        "value_field": "d_estado"
+      },
+      {
+        "value_field": "hor_denu"
+      },
+      {
+        "value_field": "carta"
+      },
+      {
+        "value_field": "zona"
+      },
+      {
+        "value_field": "demagis"
+      },
+      {
+        "value_field": "observ"
+      },
+      {
+        "value_field": "leyenda"
+      },
+      {
+        "value_field": "estado_minem"
+      },
+      {
+        "value_field": "resol_exti"
+      },
+      {
+        "value_field": "fecha_resol_exti"
+      },
+      {
+        "value_field": "desic_resol_ext"
+      },
+      {
+        "value_field": "ubica_exp"
+      },
+      {
+        "value_field": "califica"
+      },
+      {
+        "value_field": "sustancia"
+      },
+      {
+        "value_field": "depa"
+      },
+      {
+        "value_field": "provi"
+      },
+      {
+        "value_field": "distri"
+      },
+      {
+        "value_field": "direccion"
+      },
+      {
+        "value_field": "hasdatum"
+      },
+      {
+        "value_field": "fecha_actualizacion"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "objectid",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "integer"
+      },
+      {
+        "attribute_name": "codigou",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "fec_denu",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "int64"
+      },
+      {
+        "attribute_name": "concesion",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "tit_conces",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "hectagis",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "real"
+      },
+      {
+        "attribute_name": "estado",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "d_estado",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "hor_denu",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "datetime"
+      },
+      {
+        "attribute_name": "carta",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "zona",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "demagis",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "observ",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "leyenda",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "estado_minem",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "resol_exti",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "fecha_resol_exti",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "int64"
+      },
+      {
+        "attribute_name": "desic_resol_ext",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "ubica_exp",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "califica",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "sustancia",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "depa",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "provi",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "distri",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "direccion",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "string"
+      },
+      {
+        "attribute_name": "hasdatum",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "real"
+      },
+      {
+        "attribute_name": "fecha_actualizacion",
+        "attribute_source": "INGEMMET",
+        "attribute_type": "int64"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_catastrominero_ingemmet/",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_catastrominero_ingemmet"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_catastrominero_ingemmet",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:19:14",
+    "update_frequency": "1 day",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:19:15",
+  "meta": {
+    "instanceID": "2f5667c9-5be1-4039-b6dd-b3237623308"
+  }
+}

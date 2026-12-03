@@ -15,7 +15,6 @@
   "adms:representationTechnique": "vector",
   "locn:geometry": "point",
   "dct:conformsTo": "EPSG:4326",
-  "dcat:bbox": ["TBD"],
   "prov:action": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_5000_addresses_normalized/download -p /data/mdc_5000_addresses_normalized/etl\nchmod -R 777 /data/mdc_5000_addresses_normalized\ncd /data/mdc_5000_addresses_normalized\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# remove spaces, periods, and leading numerical digits in column headers (if needed)\n  if (head -n 1 download/mdc_5000_addresses_normalized.csv | grep -qE '\\s|\\.|\\\"[0-9]'); then\n    sed -i '1s/ /_/g; 1s/\\.//g; 1s/\\\"\\([0-9]\\)/\\\"n\\1/g' download/mdc_5000_addresses_normalized.csv 2>&1\n  fi\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_5000_addresses_normalized.csv -oo X_POSSIBLE_NAMES=x_coord -oo Y_POSSIBLE_NAMES=y_coord -s_srs EPSG:2236 -t_srs EPSG:4326 -nlt point -nln mdc_5000_addresses_normalized\necho success: mdc_5000_addresses_normalized.csv loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_5000_addresses_normalized\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_5000_addresses_normalized DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_5000_addresses_normalized',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE mdc_5000_addresses_normalized\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX mdc_5000_addresses_normalized_geom_local_idx\n  ON mdc_5000_addresses_normalized\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
   "prov:wasGeneratedBy": "GDSC automation (see Process Step)",
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
@@ -28,10 +27,10 @@
   "gdsc:sponsor": ["IDSC;https://idsc.miami.edu", "Library;https://www.library.miami.edu"],
   "dcat:downloadURL": "file:///data/mdc_5000_addresses_normalized/download/mdc_5000_addresses_normalized",
   "gdsc:tablename": "mdc_5000_addresses_normalized",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-17T22:39:09Z",
   "dct:accrualPeriodicity": "As Needed",
-  "gdsc:version": "2026-10-17T22:39:10Z",
+  "gdsc:version": "2026-12-01T22:57:45Z",
   "spdx:checksum": "TBD"
 }

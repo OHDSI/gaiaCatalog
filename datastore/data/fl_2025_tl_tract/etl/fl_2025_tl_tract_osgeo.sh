@@ -6,7 +6,7 @@
 # Data source: ftp://ftp2.census.gov/geo/tiger/TIGER2025/TRACT/tl_2025_12_tract.zip
 # Destination postGIS table: fl_2025_tl_tract
 #
-# Created by etl() on 2026-10-18 11:41:47
+# Created by etl() on 2026-12-02 18:17:49
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

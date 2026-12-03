@@ -1,0 +1,243 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "schema": "https://schema.org/",
+    "@language": "en",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@type": "schema:Dataset",
+      "@id": "https://gdsc.idsc.miami.edu/detail/hh_anptransitorias_sernanp",
+      "name": "\u00c1reas Naturales Protegidas de Administraci\u00f3n Nacional Transitoria Huayhuash (SERNANP)",
+      "description": "Representa aquellos espacios importantes para la conservaci\u00f3n de la diversidad biol\u00f3gica pero que por falta de estudios que sustenten una categor\u00eda definitiva, se han establecido con un estatus transitorio, hasta completar los estudios que determinen su nivel de administraci\u00f3n y la categor\u00eda que le corresponde, estos estatus transitorios son las Zonas Reservadas. ",
+      "url": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/1",
+      "inLanguage": "es",
+      "datePublished": "2024-06-17",
+      "dateModified": "2026-12-02 19:18:57",
+      "creator": [
+        {
+          "@type": "Role",
+          "roleName": "creator",
+          "creator": {
+            "@type": "Organization",
+            "name": "SERNANP"
+          }
+        }
+      ],
+      "provider": {
+        "@type": "Organization",
+        "name": "SERNANP"
+      },
+      "spatialCoverage": {
+        "@type": "Place",
+        "name": "Per\u00fa",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "name": "geonames",
+            "value": "3932488",
+            "url": "https://www.geonames.org/3932488"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "Spatial Reference System",
+            "value": "http://www.opengis.net/def/crs/EPSG/0/4326"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "extent",
+            "value": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)"
+          }
+        ]
+      },
+      "keywords": [
+        "Huayhuash",
+        " Per\u00fa",
+        " ANP de Administraci\u00f3n Nacional Transitoria"
+      ],
+      "includedInDataCatalog": [
+        {
+          "@type": "DataCatalog",
+          "@id": "https://gdsc.idsc.miami.edu",
+          "name": "Geospatial Digital Special Collections",
+          "url": "https://gdsc.idsc.miami.edu"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "hh-conservacion",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=hh-conservacion",
+          "url": "https://gdsc.idsc.miami.edu/?collection=hh-conservacion"
+        }
+      ],
+      "measurementTechnique": [
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Data Structure",
+          "termCode": "vector",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "dataRepresentation",
+            "url": "https://gdsc.idsc.miami.edu/vocab/dataRepresentation"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Vector Geometry",
+          "termCode": "multipolygon",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "vectorGeometry",
+            "url": "https://gdsc.idsc.miami.edu/vocab/vectorGeometry"
+          }
+        }
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "Source distribution",
+          "contentUrl": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/1/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+          "encodingFormat": "application/json"
+        }
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "postgis_table",
+          "value": "hh_anptransitorias_sernanp"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "kobo_record_id",
+          "value": "165"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "process_step",
+          "value": "#########\n  # GDSC ETL is performed in two steps: shell script to ETL data into postgres\n  # and then additional transformations with SQL in postGIS (if needed).\n  ####\n  \n  #########\n  # Step 1 - bash script (pseudo code)\n  ####\n  \n  # create directory structure and move into it\n  mkdir -p /data/hh_anptransitorias_sernanp/download -p /data/hh_anptransitorias_sernanp/etl\n  chmod -R 777 /data/hh_anptransitorias_sernanp\n  cd /data/hh_anptransitorias_sernanp\n  \n  # set update flag based on last update and update frequency\n  do_update=0 if date() < last_update + update_frequency else do_update = 1\n  \n  # download if update flag is set:\n  if do_update == 1 then\n  ogr2ogr -nln hh_anptransitorias_sernanp download/hh_anptransitorias_sernanp.json 'https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/1/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n  \n  # replace column names Shape__Length and Shape__Area to avoid conflict when\n  # providing as service on ArcServer.\n  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_anptransitorias_sernanp.json 2>&1\n  \n  # load into postGIS with:\n  ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_anptransitorias_sernanp.json -nlt multipolygon -nln hh_anptransitorias_sernanp\n  echo success: hh_anptransitorias_sernanp.json loaded with ogr2ogr\n  \n  \n  #########\n  # Step 2 - SQL script (pseudo code):\n  ####\n  \n  # remove duplicate points and make geometries valid:\n  UPDATE hh_anptransitorias_sernanp\n    SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n  \n  # add local geometry column and reproject existing geometries into local EPSG:\n  ALTER TABLE hh_anptransitorias_sernanp DROP COLUMN IF EXISTS geom_local CASCADE;\n  SELECT AddGeometryColumn (\n    'hh_anptransitorias_sernanp',\n    'geom_local', 5387, 'multipolygon', 2\n  );\n  UPDATE hh_anptransitorias_sernanp\n    SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\n  CREATE INDEX hh_anptransitorias_sernanp_geom_local_idx\n    ON hh_anptransitorias_sernanp\n    USING GIST (geom_local);\n  NOTIFY pgrst, 'reload schema';\n  # Move into corrrect directory and create derivative directory in data package on osgeo\n  cd /data/hh_anptransitorias_sernanp/\n  mkdir -p derived\n  \n  # Create shapefile of table in derivate directory on osgeo \n  ogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_anptransitorias_sernanp.shp PG:\"<postgres connection>\" hh_anptransitorias_sernanp\n  \n  # Create downloadable tarfile of shp in derivative directory on osgeo\n  rm -f derived/hh_anptransitorias_sernanp.shp.tar.gz\n  tar -czf derived/hh_anptransitorias_sernanp.shp.tar.gz meta_dcat_hh_anptransitorias_sernanp.json -C derived hh_anptransitorias_sernanp.shp hh_anptransitorias_sernanp.prj hh_anptransitorias_sernanp.shx hh_anptransitorias_sernanp.dbf\n  \n  # Create gpkg of table in derivate directory on osgeo \n  rm -f derived/hh_anptransitorias_sernanp.gpkg\n  ogr2ogr -f GPKG -overwrite derived/hh_anptransitorias_sernanp.gpkg PG:\"<postgres connection>\" -select \"objectid,zr_codi,zr_nomb,anp_sect,zr_ubpo,anp_suleg,zr_balec,zr_felec,zr_balem,zr_felem,shape,met_link,geom\" hh_anptransitorias_sernanp\n  \n  # Create downloadable tarfile of gpkg in derivative directory on osgeo\n  rm -f derived/hh_anptransitorias_sernanp.gpkg.tar.gz\n  tar -czf derived/hh_anptransitorias_sernanp.gpkg.tar.gz meta_dcat_hh_anptransitorias_sernanp.json -C derived hh_anptransitorias_sernanp.gpkg\n  \n  # Create geojson of table in derivate directory on osgeo \n  rm -f derived/hh_anptransitorias_sernanp.json\n  ogr2ogr -f GeoJSON -overwrite derived/hh_anptransitorias_sernanp.json PG:\"<postgres connection>\" -select \"objectid,zr_codi,zr_nomb,anp_sect,zr_ubpo,anp_suleg,zr_balec,zr_felec,zr_balem,zr_felem,shape,met_link,geom\" hh_anptransitorias_sernanp\n  \n  # Create downloadable tarfile of geojson in derivative directory on osgeo\n  rm -f derived/hh_anptransitorias_sernanp.geojson.tar.gz\n  tar -czf derived/hh_anptransitorias_sernanp.geojson.tar.gz meta_dcat_hh_anptransitorias_sernanp.json -C derived hh_anptransitorias_sernanp.json\n  \n  # Move into correct directory\n  cd /data/hh_anptransitorias_sernanp/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "processor",
+          "value": "GDSC automation (see Process Step)"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "cartography_value_field",
+          "value": "objectid"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Spatial Reference System",
+          "value": "http://www.opengis.net/def/crs/EPSG/0/5387"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivatives",
+          "value": "shp geojson gpkg"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "download_method",
+          "value": "esri_recursive_ogr"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "source_file",
+          "value": "{'etl_group/file_name_group/file_name_value': 'hh_anptransitorias_sernanp'}"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "podid",
+          "value": "gaia-db"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "up",
+          "value": "true"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "serviceDefinition",
+          "value": "API|arcgis|query"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivativeUrl",
+          "value": "/data/hh_anptransitorias_sernanp/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "pointOfContact",
+          "value": "{'iso_group/point_of_contact_group/contact_affiliation': 'University of Miami Libraries, Frost Institute for Data Science and Computing', 'iso_group/point_of_contact_group/contact_affiliation_identifier': 'https://ror.org/02dgjyy92', 'iso_group/point_of_contact_group/contact_affiliation_schema': 'ror', 'iso_group/point_of_contact_group/contact_affiliation_schema_uri': 'https://ror.org/', 'iso_group/point_of_contact_group/contact_email': 'tnorris@miami.edu', 'iso_group/point_of_contact_group/contact_first_name': 'Timothy', 'iso_group/point_of_contact_group/contact_identifier': 'https://orcid.org/0000-0002-0898-3027', 'iso_group/point_of_contact_group/contact_identifier_schema': 'orcid', 'iso_group/point_of_contact_group/contact_identifier_schema_uri': 'https://orcid.org/', 'iso_group/point_of_contact_group/contact_last_name': 'Norris', 'iso_group/point_of_contact_group/contact_name': 'Timothy B. Norris'}"
+        }
+      ],
+      "dct:accrualPeriodicity": "As Needed",
+      "variableMeasured": [
+        {
+          "@type": "PropertyValue",
+          "name": "objectid",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "zr_codi",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "zr_nomb",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "anp_sect",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "zr_ubpo",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "anp_suleg",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "zr_balec",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "zr_felec",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "zr_balem",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "zr_felem",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "shape",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "met_link",
+          "description": ""
+        }
+      ],
+      "isAccessibleForFree": false,
+      "dct:provenance": "SERNANP",
+      "additionalType": "Vector Dataset"
+    }
+  ]
+}

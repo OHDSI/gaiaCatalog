@@ -79,7 +79,7 @@
     "epsg": 4326,
     "extent": "ENVELOPE(-80.502415,-80.132022,25.943273,25.419524)",
     "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_federally_qualified_health_centers/download -p /data/mdc_federally_qualified_health_centers/etl\nchmod -R 777 /data/mdc_federally_qualified_health_centers\ncd /data/mdc_federally_qualified_health_centers\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_federally_qualified_health_centers.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/FederallyQualifiedHealthCenter_gdb/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_federally_qualified_health_centers.json -nlt point -nln mdc_federally_qualified_health_centers\necho success: mdc_federally_qualified_health_centers.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_federally_qualified_health_centers\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_federally_qualified_health_centers DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_federally_qualified_health_centers',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE mdc_federally_qualified_health_centers\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX mdc_federally_qualified_health_centers_geom_local_idx\n  ON mdc_federally_qualified_health_centers\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/mdc_federally_qualified_health_centers/\nmkdir -p derived\n\n# Move into correct directory\ncd /data/mdc_federally_qualified_health_centers/\n\n# Create pg_dump of table SQL in derivate directory on postgis.\npg_dump <postgres opts> -h gaia-db -t mdc_federally_qualified_health_centers > derived/mdc_federally_qualified_health_centers.sql\n\n# Create downloadable tarfile of SQL in derivative directory on postgis\nrm -f derived/mdc_federally_qualified_health_centers.sql.tar.gz\ntar -czf derived/mdc_federally_qualified_health_centers.sql.tar.gz meta_dcat_mdc_federally_qualified_health_centers.json -C derived mdc_federally_qualified_health_centers.sql\n\n",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_federally_qualified_health_centers/download -p /data/mdc_federally_qualified_health_centers/etl\nchmod -R 777 /data/mdc_federally_qualified_health_centers\ncd /data/mdc_federally_qualified_health_centers\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_federally_qualified_health_centers.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/FederallyQualifiedHealthCenter_gdb/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_federally_qualified_health_centers.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_federally_qualified_health_centers.json -nlt point -nln mdc_federally_qualified_health_centers\necho success: mdc_federally_qualified_health_centers.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_federally_qualified_health_centers\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_federally_qualified_health_centers DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_federally_qualified_health_centers',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE mdc_federally_qualified_health_centers\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX mdc_federally_qualified_health_centers_geom_local_idx\n  ON mdc_federally_qualified_health_centers\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/mdc_federally_qualified_health_centers/\nmkdir -p derived\n\n# Move into correct directory\ncd /data/mdc_federally_qualified_health_centers/\n\n# Create pg_dump of table SQL in derivate directory on postgis.\npg_dump <postgres opts> -h gaia-db -t mdc_federally_qualified_health_centers > derived/mdc_federally_qualified_health_centers.sql\n\n# Create downloadable tarfile of SQL in derivative directory on postgis\nrm -f derived/mdc_federally_qualified_health_centers.sql.tar.gz\ntar -czf derived/mdc_federally_qualified_health_centers.sql.tar.gz meta_dcat_mdc_federally_qualified_health_centers.json -C derived mdc_federally_qualified_health_centers.sql\n\n",
     "processor": "GDSC automation (see Process Step)",
     "point_of_contact_group": [
       {
@@ -105,71 +105,58 @@
         "attribute_name": "objectid",
         "attribute_description": "Internal feature number",
         "attribute_source": "Esri",
-        "attribute_type": "int4",
-        "attribute_min_value": "1",
-        "attribute_max_value": "22"
+        "attribute_type": "oid"
       },
       {
         "attribute_name": "provider",
         "attribute_description": "Provider of hospital",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "address",
         "attribute_description": "Location of health center",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "city",
         "attribute_description": "City of health center",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "zipcode",
         "attribute_description": "Zipcode of health center",
-        "attribute_source": "integer",
-        "attribute_type": "int4",
-        "attribute_min_value": "33010",
-        "attribute_max_value": "33190"
+        "attribute_source": "integer"
       },
       {
         "attribute_name": "lat",
         "attribute_description": "Latitude",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_unit": "decimal degrees",
-        "attribute_min_value": "25.41952",
-        "attribute_max_value": "25.94327"
+        "attribute_type": "double",
+        "attribute_unit": "decimal degrees"
       },
       {
         "attribute_name": "lon",
         "attribute_description": "Longitude",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_unit": "decimal degrees",
-        "attribute_min_value": "-80.50241",
-        "attribute_max_value": "-80.13202"
+        "attribute_type": "double",
+        "attribute_unit": "decimal degrees"
       },
       {
         "attribute_name": "point_x",
         "attribute_description": "X-coordinate",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_unit": "feet",
-        "attribute_min_value": "820395.687295336",
-        "attribute_max_value": "941611.874980588"
+        "attribute_type": "double",
+        "attribute_unit": "feet"
       },
       {
         "attribute_name": "point_y",
         "attribute_description": "Y-coordinate",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_unit": "feet",
-        "attribute_min_value": "395026.125016339",
-        "attribute_max_value": "585844.687604174"
+        "attribute_type": "string",
+        "attribute_unit": "feet"
       }
     ]
   },
@@ -178,7 +165,7 @@
     "analytic_function": "gdsc_nearest_neighbor",
     "analytic_epsg": 2236,
     "thumbnail": "published",
-    "service_definition": "mdc_federally_qualified_health_centers.sd",
+    "service_definition": "API|arcgis|query",
     "derivatives": "sql",
     "derivative_url": "/data/mdc_federally_qualified_health_centers/",
     "sponsor_group": [
@@ -204,14 +191,14 @@
     "download": "wget",
     "table_name": "mdc_federally_qualified_health_centers",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:28:10",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:28:11",
+  "_submission_time": "2026-12-01 22:58:06",
   "meta": {
-    "instanceID": "9e45335f-91d4-4b72-a46d-01174292224"
+    "instanceID": "57e6a371-5dcc-4921-9d1d-83494128842"
   }
 }

@@ -63,7 +63,7 @@
     "epsg": 4326,
     "extent": "ENVELOPE(-80.441642,-80.120714,25.960397,25.506312)",
     "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_cooling_stations/download -p /data/mdc_cooling_stations/etl\nchmod -R 777 /data/mdc_cooling_stations\ncd /data/mdc_cooling_stations\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_cooling_stations.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Cooling_Centers/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson' 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_cooling_stations.json -nlt point -nln mdc_cooling_stations\necho success: mdc_cooling_stations.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_cooling_stations\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_cooling_stations DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_cooling_stations',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE mdc_cooling_stations\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX mdc_cooling_stations_geom_local_idx\n  ON mdc_cooling_stations\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_cooling_stations/download -p /data/mdc_cooling_stations/etl\nchmod -R 777 /data/mdc_cooling_stations\ncd /data/mdc_cooling_stations\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_cooling_stations.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Cooling_Centers/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson' 2>&1\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_cooling_stations.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_cooling_stations.json -nlt point -nln mdc_cooling_stations\necho success: mdc_cooling_stations.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_cooling_stations\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_cooling_stations DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_cooling_stations',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE mdc_cooling_stations\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX mdc_cooling_stations_geom_local_idx\n  ON mdc_cooling_stations\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
     "processor": "GDSC automation (see Process Step)",
     "point_of_contact_group": [
       {
@@ -86,54 +86,37 @@
     "label": "name",
     "attributes_group": [
       {
-        "attribute_name": "name",
-        "attribute_type": "varchar"
+        "attribute_name": "name"
       },
       {
-        "attribute_name": "street",
-        "attribute_type": "varchar"
+        "attribute_name": "street"
       },
       {
-        "attribute_name": "city_1",
-        "attribute_type": "varchar"
+        "attribute_name": "city_1"
       },
       {
-        "attribute_name": "state_1",
-        "attribute_type": "varchar"
+        "attribute_name": "state_1"
       },
       {
-        "attribute_name": "zip_code",
-        "attribute_type": "int4",
-        "attribute_min_value": "33014",
-        "attribute_max_value": "33196"
+        "attribute_name": "zip_code"
       },
       {
-        "attribute_name": "phonenumbe",
-        "attribute_type": "varchar"
+        "attribute_name": "phonenumbe"
       },
       {
-        "attribute_name": "type",
-        "attribute_type": "varchar"
+        "attribute_name": "type"
       },
       {
-        "attribute_name": "point_x",
-        "attribute_type": "float8",
-        "attribute_min_value": "-8954722.6148",
-        "attribute_max_value": "925548.496346246"
+        "attribute_name": "point_x"
       },
       {
-        "attribute_name": "point_y",
-        "attribute_type": "float8",
-        "attribute_min_value": "518714.591877736",
-        "attribute_max_value": "2994176.7496"
+        "attribute_name": "point_y"
       },
       {
-        "attribute_name": "operationalhours",
-        "attribute_type": "varchar"
+        "attribute_name": "operationalhours"
       },
       {
-        "attribute_name": "weblink",
-        "attribute_type": "varchar"
+        "attribute_name": "weblink"
       }
     ]
   },
@@ -153,7 +136,8 @@
       }
     ],
     "status": "deprecated",
-    "disclaimer": "Miami-Dade County provides this data for use \"as is\". The areas depicted by this map/data are approximate, and are not accurate to surveying or engineering standards. The maps/data shown here are for illustration purposes only and are not suitable for site-specific decision making. Information found here should not be used for making financial or any other commitments. Miami-Dade County provides this information with the understanding that it is not guaranteed to be accurate, correct or complete and conclusions drawn from such information are the sole responsibility of the user. While every effort has been made to ensure the accuracy, correctness and timeliness of materials presented, Miami-Dade County assumes no responsibility for errors or omissions, even if Miami-Dade County is advised of the possibility of such damage."
+    "disclaimer": "Miami-Dade County provides this data for use \"as is\". The areas depicted by this map/data are approximate, and are not accurate to surveying or engineering standards. The maps/data shown here are for illustration purposes only and are not suitable for site-specific decision making. Information found here should not be used for making financial or any other commitments. Miami-Dade County provides this information with the understanding that it is not guaranteed to be accurate, correct or complete and conclusions drawn from such information are the sole responsibility of the user. While every effort has been made to ensure the accuracy, correctness and timeliness of materials presented, Miami-Dade County assumes no responsibility for errors or omissions, even if Miami-Dade County is advised of the possibility of such damage.",
+    "service_definition": "API|arcgis|query"
   },
   "etl_group": {
     "source": "https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Cooling_Centers/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
@@ -166,14 +150,14 @@
     "download": "wget",
     "table_name": "mdc_cooling_stations",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "update_frequency": "As Needed",
     "checksum": "TBD",
     "last_updated": "2026-10-17 22:32:18"
   },
-  "_submission_time": "2026-10-17 22:32:19",
+  "_submission_time": "2026-12-01 22:57:56",
   "meta": {
-    "instanceID": "22573992-4b87-4766-a154-f1978951444"
+    "instanceID": "895572e8-d4b0-4403-b7be-b8079941243"
   }
 }

@@ -1,0 +1,209 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "schema": "https://schema.org/",
+    "@language": "en",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@type": "schema:Dataset",
+      "@id": "https://gdsc.idsc.miami.edu/detail/mdc_soundscore_howloud",
+      "name": "MDC HowLoud SoundScore (Local)",
+      "description": "Soundscore\u2122 is HowLoud, Inc.\u2019s patent-pending technology to build our noise map and deliver data to users. A Soundscore\u2122 rating is a number between 50 (very loud) and 100 (very quiet) that tells you how loud a location is due to environmental noise. ",
+      "url": "https://howloud.com/soundscore/",
+      "inLanguage": "en",
+      "dateModified": "not known",
+      "creator": [
+        {
+          "@type": "Role",
+          "roleName": "creator",
+          "creator": {
+            "@type": "Organization",
+            "name": "HowLoud"
+          }
+        },
+        {
+          "@type": "Role",
+          "roleName": "creator",
+          "creator": {
+            "@type": "Organization",
+            "name": "Brendan Farrell"
+          }
+        }
+      ],
+      "provider": {
+        "@type": "Organization",
+        "name": "HowLoud"
+      },
+      "spatialCoverage": {
+        "@type": "Place",
+        "name": "Miami-Dade County",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "name": "geonames",
+            "value": "4164238",
+            "url": "https://www.geonames.org/4164238"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "Spatial Reference System",
+            "value": "http://www.opengis.net/def/crs/EPSG/0/3857"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "extent",
+            "value": "TBD"
+          }
+        ]
+      },
+      "keywords": [
+        "SoundScore",
+        "Noise Pollution",
+        "Noise",
+        "USA"
+      ],
+      "includedInDataCatalog": [
+        {
+          "@type": "DataCatalog",
+          "@id": "https://gdsc.idsc.miami.edu",
+          "name": "Geospatial Digital Special Collections",
+          "url": "https://gdsc.idsc.miami.edu"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "mdc-health-outcomes",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=mdc-health-outcomes",
+          "url": "https://gdsc.idsc.miami.edu/?collection=mdc-health-outcomes"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "mdc-sleep-outcomes",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=mdc-sleep-outcomes",
+          "url": "https://gdsc.idsc.miami.edu/?collection=mdc-sleep-outcomes"
+        }
+      ],
+      "measurementTechnique": [
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Data Structure",
+          "termCode": "raster tiles",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "dataRepresentation",
+            "url": "https://gdsc.idsc.miami.edu/vocab/dataRepresentation"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Data Processing Level",
+          "termCode": "derived",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "dataProcessingLevel",
+            "url": "https://gdsc.idsc.miami.edu/vocab/dataProcessingLevel"
+          }
+        }
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "Source distribution",
+          "contentUrl": "https://api.howloud.com/tiles/score/{z}/{x}/{y}.png?x-api-key=<HOWLOUD_API_KEY>",
+          "encodingFormat": "xyz"
+        }
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "postgis_table",
+          "value": "mdc_soundscore_howloud"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "kobo_record_id",
+          "value": "234"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "process_step",
+          "value": "#########\n  # GDSC ETL is performed in two steps: shell script to ETL data into postgres\n  # and then additional transformations with SQL in postGIS (if needed).\n  ####\n  \n  #########\n  # Step 1 - bash script (pseudo code)\n  ####\n  \n  # create directory structure and move into it\n  mkdir -p /data/mdc_soundscore_howloud/download -p /data/mdc_soundscore_howloud/etl\n  chmod -R 777 /data/mdc_soundscore_howloud\n  cd /data/mdc_soundscore_howloud\n  \n  # set update flag based on last update and update frequency\n  do_update=0 if date() < last_update + update_frequency else do_update = 1"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "processor",
+          "value": "GDSC automation (see Process Step)"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "source_file",
+          "value": "{'etl_group/file_name_group/file_name_value': 'mdc_soundscore_howloud'}"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "podid",
+          "value": "gaia-db"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "up",
+          "value": "true"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "serviceDefinition",
+          "value": "API"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "colorRamp",
+          "value": "100 0 25 212 255\n    Calm 68 201 254 255\n    90 109 235 220 255\n    Active 205 255 162 255\n    80 219 247 145 255\n    Busy 246 85 84 255\n    65 249 114 113 255\n    60 255 158 158 255\n    55 254 205 205 255"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "tileBaseUrl",
+          "value": "{'cartography_group/tile_url_group/tile_base_url': 'https://gdsc.idsc.miami.edu/rastertiles/mdc_soundscore_howloud/'}"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "tileMinZoom",
+          "value": "{'cartography_group/tile_zoom_group/tile_min_zoom': '14'}"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivativeUrl",
+          "value": "/data/mdc_soundscore_howloud/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "pointOfContact",
+          "value": "{'iso_group/point_of_contact_group/contact_affiliation': 'University of Miami Libraries, Frost Institute for Data Science and Computing', 'iso_group/point_of_contact_group/contact_affiliation_identifier': 'https://ror.org/02dgjyy92', 'iso_group/point_of_contact_group/contact_affiliation_schema': 'ror', 'iso_group/point_of_contact_group/contact_affiliation_schema_uri': 'https://ror.org/', 'iso_group/point_of_contact_group/contact_email': 'tnorris@miami.edu', 'iso_group/point_of_contact_group/contact_first_name': 'Timothy', 'iso_group/point_of_contact_group/contact_identifier': 'https://orcid.org/0000-0002-0898-3027', 'iso_group/point_of_contact_group/contact_identifier_schema': 'orcid', 'iso_group/point_of_contact_group/contact_identifier_schema_uri': 'https://orcid.org/', 'iso_group/point_of_contact_group/contact_last_name': 'Norris', 'iso_group/point_of_contact_group/contact_name': 'Timothy B. Norris'}"
+        }
+      ],
+      "dct:accrualPeriodicity": "Never",
+      "variableMeasured": [
+        {
+          "@type": "PropertyValue",
+          "name": "SoundScore\u2122",
+          "description": "A Soundscore\u2122 rating is a number between 50 (very loud) and 100 (very quiet) that tells you how loud a location is due to environmental noise",
+          "qudt:dataType": "xsd:int4",
+          "unitText": "index",
+          "sourceOrganization": {
+            "@type": "Organization",
+            "name": "HowLoud"
+          }
+        }
+      ],
+      "isAccessibleForFree": false,
+      "usageInfo": "The API may make up to 100,000 requests per month. Note that the API has a rate limit of 3 requests per second.",
+      "dct:provenance": "Direct from source",
+      "additionalType": "Raster Tiles",
+      "funder": {
+        "@type": "Organization",
+        "name": "HowLoud",
+        "url": "https://howloud.com/"
+      }
+    }
+  ]
+}

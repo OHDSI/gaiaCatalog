@@ -21,7 +21,7 @@
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
   "gdsc:label": "geoid20",
   "gdsc:value": ["ogc_fid", "geoid20", "zcta5ce20", "classfp20", "mtfcc20", "aland20", "awater20", "funcstat20", "intptlat20", "intptlon20"],
-  "gdsc:attributes": ["ogc_fid;object ID;internal;int4;id;;1;33791", "geoid20;Zip Code;Census;varchar;zip code;;;", "zcta5ce20;Zip Code;Census;varchar;zip code;;;", "classfp20;The class (CLASSFP) code defines the current class of a geographic entity.;Census;varchar;code;;;", "mtfcc20;5-digit code assigned by the Census Bureau intended to classify and describe geographic objects or features;Census;varchar;code;;;", "aland20;Area of land in square feet;Census;numeric;Square Feet;;3551.00;35426845132.00", "awater20;Area of water in square feet;Census;numeric;Square Feet;;0.00;3695341658.00", "funcstat20;The functional status (FUNCSTAT) code defines the current functional status of a geographic entity.;Census;varchar;code;;;", "intptlat20;NAD83 Latitude;Census;varchar;Degrees Latitude;;;", "intptlon20;NAD83 Longitude;Census;varchar;Degrees Longitude;;;"],
+  "gdsc:attributes": ["ogc_fid;object ID;internal;varchar;id", "geoid20;Zip Code;Census;varchar;zip code", "zcta5ce20;Zip Code;Census;varchar;zip code", "classfp20;The class (CLASSFP) code defines the current class of a geographic entity.;Census;varchar;code", "mtfcc20;5-digit code assigned by the Census Bureau intended to classify and describe geographic objects or features;Census;varchar;code", "aland20;Area of land in square feet;Census;int;Square Feet;;3551;35426845132", "awater20;Area of water in square feet;Census;int;Square Feet;;0;3695341658", "funcstat20;The functional status (FUNCSTAT) code defines the current functional status of a geographic entity.;Census;varchar;code", "intptlat20;NAD83 Latitude;Census;float;Degrees Latitude;;13;-14", "intptlon20;NAD83 Longitude;Census;float;Degrees Longitude;;145;-177"],
   "gdsc:collections": ["mdc-health-outcomes"],
   "gdsc:functions": ["gdsc_get_attributes"],
   "gdsc:analyticConformsTo": "EPSG:4269",
@@ -29,10 +29,10 @@
   "gdsc:sponsor": ["IDSC;https://idsc.miami.edu", "Library;https://www.library.miami.edu"],
   "dcat:downloadURL": "ftp://ftp2.census.gov/geo/tiger/TIGER2020/ZCTA520/tl_2020_us_zcta520.zip",
   "gdsc:tablename": "us_2020_zcta",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-05T22:27:02Z",
   "dct:accrualPeriodicity": "Never",
-  "gdsc:version": "2026-10-10T21:56:04Z",
+  "gdsc:version": "2026-12-01T23:02:53Z",
   "spdx:checksum": "TBD"
 }

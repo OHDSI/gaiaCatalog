@@ -17,6 +17,8 @@ do_update=0 if date() < last_update + update_frequency else do_update = 1
 
 # load egom_2020_viirs_vnp46a4 as dependency (see egom_2020_viirs_vnp46a4 for details).
 
+# load fl_2022_tl_cousub as dependency (see fl_2022_tl_cousub for details).
+
 # clip raster with geometry as:
   gdalwarp -cutline PG:"<postgres connection>" -csql "SELECT geom FROM fl_2022_tl_cousub WHERE countyfp='086'" -crop_to_cutline -s_srs EPSG:4326 -t_srs EPSG:4326 -srcnodata 65535 -dstnodata 65535 /data/egom_2020_viirs_vnp46a4/download/VNP46A4.A2020001.h09v06.002.2025134210743.h5.tif download/VNP46A4.A2020001.h09v06.002.2025134210743.tif
  

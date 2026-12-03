@@ -166,7 +166,8 @@
     "collections": "hh-conservacion",
     "analytic_epsg": 5387,
     "derivatives": "shp geojson gpkg",
-    "derivative_url": "/data/hh_lagunas_ana/"
+    "derivative_url": "/data/hh_lagunas_ana/",
+    "service_definition": "\u00a0"
   },
   "etl_group": {
     "source": "https://geosnirh.ana.gob.pe/server/rest/services/P%C3%BAblico/Lagunas/MapServer/36/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
@@ -179,14 +180,14 @@
     "download": "esri_recursive_ogr",
     "table_name": "hh_lagunas_ana",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:42:48",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:42:49",
+  "_submission_time": "2026-12-01 22:21:04",
   "meta": {
-    "instanceID": "ec5d61b8-041b-457b-8640-d4068737529"
+    "instanceID": "824ce14c-8ede-4360-9f72-27249750841"
   }
 }

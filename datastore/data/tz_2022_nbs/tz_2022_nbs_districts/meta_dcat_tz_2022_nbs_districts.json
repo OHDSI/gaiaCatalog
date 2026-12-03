@@ -22,7 +22,7 @@
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
   "gdsc:label": "dist_name",
   "gdsc:value": ["dist_code", "reg_code", "reg_name"],
-  "gdsc:attributes": ["dist_code;Unique district code;Tanzania National Bureau of Statistics;numeric;;;;", "\ndist_name; District names;Tanzania National Bureau of Statistics;string", "\nreg_code; unique code;Tanzania National Bureau of Statistics;numeric;;;;", "\nreg_name; name;Tanzania National Bureau of Statistics;varchar"],
+  "gdsc:attributes": ["dist_code;Unique district code;Tanzania National Bureau of Statistics;varchar;;;;", "\ndist_name; District names;Tanzania National Bureau of Statistics;string", "\nreg_code; unique code;Tanzania National Bureau of Statistics;numeric;;;;", "\nreg_name; name;Tanzania National Bureau of Statistics;varchar"],
   "gdsc:collections": ["tz-climate-change", "tz-health-outcomes"],
   "gdsc:functions": ["gdsc_get_attributes"],
   "gdsc:analyticConformsTo": "EPSG:4326",
@@ -35,6 +35,6 @@
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-09-12T13:38:46Z",
   "dct:accrualPeriodicity": "As Needed",
-  "gdsc:version": "2026-10-09T23:53:11Z",
+  "gdsc:version": "2026-12-01T22:59:03Z",
   "spdx:checksum": "TBD"
 }

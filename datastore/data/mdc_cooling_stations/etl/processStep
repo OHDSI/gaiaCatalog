@@ -19,6 +19,10 @@ do_update=0 if date() < last_update + update_frequency else do_update = 1
 if do_update == 1 then
 wget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_cooling_stations.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Cooling_Centers/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson' 2>&1
 
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_cooling_stations.json 2>&1
+
 # load into postGIS with:
 ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/mdc_cooling_stations.json -nlt point -nln mdc_cooling_stations
 echo success: mdc_cooling_stations.json loaded with ogr2ogr

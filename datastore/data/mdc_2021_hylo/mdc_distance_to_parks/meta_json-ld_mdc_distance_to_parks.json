@@ -244,14 +244,14 @@
       "@type": "PropertyValue",
       "name": "Distance",
       "description": "Distance to parks in feet",
-      "qudt:dataType": "float32",
+      "qudt:dataType": "float",
       "unitText": "feet",
       "minValue": "0",
-      "maxValue": "48558.36328125",
+      "maxValue": "48558.36",
       "endDate": "2023"
     }
   ],
   "distribution": "/data/mdc_2021_hylo/mdc_distance_to_parks/",
   "dateModified": "2026-10-05 21:40:39",
-  "version": "2026-10-09"
+  "version": "2026-12-01"
 }

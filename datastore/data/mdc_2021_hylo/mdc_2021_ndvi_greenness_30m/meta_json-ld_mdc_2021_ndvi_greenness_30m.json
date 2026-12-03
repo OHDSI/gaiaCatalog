@@ -253,15 +253,14 @@
       "@type": "PropertyValue",
       "name": "NDVI",
       "description": "Normalized Difference Vegetation Index recentered from -1:1 to 1-200",
-      "qudt:dataType": "int8",
+      "qudt:dataType": "float",
       "unitCode": "0",
       "unitText": "-1:1 ~ 0-200",
-      "minValue": "0",
-      "maxValue": "184",
+      "minValue": "184",
       "startDate": "2023"
     }
   ],
   "distribution": "/data/mdc_2021_hylo/mdc_2021_ndvi_greenness_30m/",
   "dateModified": "2026-10-05 21:40:39",
-  "version": "2026-10-09"
+  "version": "2026-12-01"
 }

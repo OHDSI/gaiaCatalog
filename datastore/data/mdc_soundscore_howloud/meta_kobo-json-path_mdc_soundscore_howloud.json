@@ -1,0 +1,142 @@
+{
+  "_submission_time": "2026-12-02 16:39:56",
+  "cartography_group": {
+    "attributes_group": [
+      {
+        "attribute_name": "SoundScore\u2122",
+        "attribute_description": "A Soundscore\u2122 rating is a number between 50 (very loud) and 100 (very quiet) that tells you how loud a location is due to environmental noise",
+        "attribute_source": "HowLoud",
+        "attribute_type": "int4",
+        "attribute_unit": "index"
+      }
+    ],
+    "color_ramp": "100 0 25 212 255\n  Calm 68 201 254 255\n  90 109 235 220 255\n  Active 205 255 162 255\n  80 219 247 145 255\n  Busy 246 85 84 255\n  65 249 114 113 255\n  60 255 158 158 255\n  55 254 205 205 255",
+    "tile_url_group": [
+      {
+        "tile_base_url": "https://gdsc.idsc.miami.edu/rastertiles/mdc_soundscore_howloud/"
+      },
+      {
+        "tile_base_url": "{z}/{x}/{y}.png"
+      },
+      {
+        "tile_base_url": "leaflet.html"
+      }
+    ],
+    "tile_zoom_group": [
+      {
+        "tile_min_zoom": "14"
+      },
+      {
+        "tile_min_zoom": "18"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "mdc-health-outcomes mdc-sleep-outcomes",
+    "derivative_url": "/data/mdc_soundscore_howloud/",
+    "service_definition": "API",
+    "sponsor_group": [
+      {
+        "sponsor_name": "HowLoud",
+        "sponsor_url": "https://howloud.com/"
+      }
+    ]
+  },
+  "control_group": {
+    "id": "234"
+  },
+  "dublin_core_group": {
+    "coverage_group": [
+      {
+        "coverage_identifier": "4164238",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/",
+        "coverage_name": "Miami-Dade County"
+      }
+    ],
+    "creator_group": [
+      {
+        "creator_name": "HowLoud"
+      },
+      {
+        "creator_name": "Brendan Farrell"
+      }
+    ],
+    "description": "Soundscore\u2122 is HowLoud, Inc.\u2019s patent-pending technology to build our noise map and deliver data to users. A Soundscore\u2122 rating is a number between 50 (very loud) and 100 (very quiet) that tells you how loud a location is due to environmental noise. ",
+    "language": "en",
+    "provenance": "Direct from source",
+    "publisher_group": [
+      {
+        "publisher_name": "HowLoud"
+      }
+    ],
+    "resource_type": "Raster Tiles",
+    "restrictions": "The API may make up to 100,000 requests per month. Note that the API has a rate limit of 3 requests per second.",
+    "rights": "Proprietary",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ],
+    "subject_group": [
+      {
+        "subject_term": "SoundScore"
+      },
+      {
+        "subject_term": "Noise Pollution"
+      },
+      {
+        "subject_term": "Noise"
+      },
+      {
+        "subject_term": "USA"
+      }
+    ],
+    "title": "MDC HowLoud SoundScore (Local)",
+    "url": "https://howloud.com/soundscore/"
+  },
+  "etl_group": {
+    "checksum": "TBD",
+    "extension": "png",
+    "file_name_group": [
+      {
+        "file_name_value": "mdc_soundscore_howloud"
+      }
+    ],
+    "format": "xyz",
+    "last_updated": "not known",
+    "podid": "gaia-db",
+    "source": "https://api.howloud.com/tiles/score/{z}/{x}/{y}.png?x-api-key=<HOWLOUD_API_KEY>",
+    "table_name": "mdc_soundscore_howloud",
+    "up": "true",
+    "update_frequency": "Never"
+  },
+  "iso_group": {
+    "data_level": "derived",
+    "epsg": "3857",
+    "extent": "TBD",
+    "lineage": "TBD",
+    "point_of_contact_group": [
+      {
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/",
+        "contact_email": "tnorris@miami.edu",
+        "contact_first_name": "Timothy",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_last_name": "Norris",
+        "contact_name": "Timothy B. Norris"
+      }
+    ],
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_soundscore_howloud/download -p /data/mdc_soundscore_howloud/etl\nchmod -R 777 /data/mdc_soundscore_howloud\ncd /data/mdc_soundscore_howloud\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "structure": "raster tiles"
+  },
+  "meta": {
+    "instanceID": "454c81bf-5b33-44cd-9d81-a3646309004"
+  }
+}

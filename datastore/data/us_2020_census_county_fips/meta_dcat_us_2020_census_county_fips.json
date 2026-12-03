@@ -14,7 +14,6 @@
   "dct:language": "en",
   "dct:extent": ["132963", "130K"],
   "adms:representationTechnique": "table",
-  "dcat:bbox": ["TBD"],
   "prov:action": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/us_2020_census_county_fips/download -p /data/us_2020_census_county_fips/etl\nchmod -R 777 /data/us_2020_census_county_fips\ncd /data/us_2020_census_county_fips\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# Download and etl as needed\nif [[ $do_update = 1 ]]; then\n  curl -o download/us_2020_census_county_fips.json \"https://api.census.gov/data/2020/dec/dp?get=NAME&for=county:*&key=<your key here>\"\nfi\nawk '{gsub(/\\[|\\]|.$/,\"\"); print;}' download/us_2020_census_county_fips.json | \n  sed 's/, /\\\",\\\"/g' | \n  sed 's/\\\"NAME\\\"/\\\"county_name\\\",\\\"state_name\\\"/g' | \n  ogr2ogr -f PostgreSQL PG:\"<postgres_connection>\" csv:/vsistdin/ -nln us_2020_census_county_fips\n\n",
   "prov:wasGeneratedBy": "GDSC automation (see Process Step)",
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
@@ -24,10 +23,10 @@
   "dcat:accessURL": "/data/us_2020_census_county_fips/",
   "dcat:downloadURL": "https://api.census.gov/data/2020/dec/dp?get=NAME&for=county:*",
   "gdsc:tablename": "us_2020_census_county_fips",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-09-09T15:46:57Z",
   "dct:accrualPeriodicity": "Never",
-  "gdsc:version": "2026-10-18T12:51:56Z",
+  "gdsc:version": "2026-12-01T23:03:46Z",
   "spdx:checksum": "TBD"
 }

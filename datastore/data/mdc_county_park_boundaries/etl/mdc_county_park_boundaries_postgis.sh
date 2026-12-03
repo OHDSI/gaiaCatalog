@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CountyParkBoundaries_PROS_View_for_ALWAYS_ON/FeatureServer/1/query?outFields=*&where=1%3D1&spatialRefId=4326&f=geojson
 # Destination postGIS table: mdc_county_park_boundaries
 #
-# Created by etl() on 2026-10-09 22:52:51
+# Created by etl() on 2026-12-01 22:58:06
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

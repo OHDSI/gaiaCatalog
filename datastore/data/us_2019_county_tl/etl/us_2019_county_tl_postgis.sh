@@ -6,7 +6,7 @@
 # Data source: ftp://ftp2.census.gov/geo/tiger/TIGER2019/COUNTY/tl_2019_us_county.zip
 # Destination postGIS table: us_2019_county_tl
 #
-# Created by etl() on 2026-10-18 11:19:58
+# Created by etl() on 2026-12-01 23:02:49
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

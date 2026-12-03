@@ -6,7 +6,7 @@
 # Data source: https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2017001.h09v06.002.2025105122545.h5
 # Destination postGIS table: egom_2017_viirs_vnp46a4
 #
-# Created by etl() on 2026-10-17 21:54:01
+# Created by etl() on 2026-12-01 22:31:01
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

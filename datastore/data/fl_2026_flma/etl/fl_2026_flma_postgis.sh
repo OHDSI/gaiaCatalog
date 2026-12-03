@@ -6,7 +6,7 @@
 # Data source: https://www.fnai.org/shapefiles/flma_202603.zip
 # Destination postGIS table: fl_2026_flma
 #
-# Created by etl() on 2026-10-09 22:52:45
+# Created by etl() on 2026-12-02 16:41:45
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

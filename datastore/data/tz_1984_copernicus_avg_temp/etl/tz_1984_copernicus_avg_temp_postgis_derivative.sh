@@ -6,7 +6,7 @@
 # Data source: https://github.com/tibbben/copernicus_aggregate.git
 # Destination postGIS table: tz_1984_copernicus_avg_temp
 #
-# Created by etl() on 2026-10-09 22:53:06
+# Created by etl() on 2026-12-01 22:58:59
 # Do not edit directly
 
 # Move into correct directory

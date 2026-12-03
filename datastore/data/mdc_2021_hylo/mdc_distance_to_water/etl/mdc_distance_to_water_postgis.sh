@@ -6,7 +6,7 @@
 # Data source: https://scholarship.miami.edu/view/fileRedirect?instCode=01UOML_INST&filePid=13395678880002976&download=true
 # Destination postGIS table: mdc_distance_to_water
 #
-# Created by etl() on 2026-10-09 22:52:19
+# Created by etl() on 2026-12-01 22:46:42
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

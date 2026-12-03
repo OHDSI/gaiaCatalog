@@ -6,7 +6,7 @@
 # Data source: https://api.census.gov/data/
 # Destination postGIS table: mdc_2020_2024_acs_5yr_trends_tract_dvmt
 #
-# Created by etl() on 2026-10-17 22:32:32
+# Created by etl() on 2026-12-01 22:39:01
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

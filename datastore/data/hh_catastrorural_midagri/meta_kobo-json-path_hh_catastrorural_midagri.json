@@ -1,0 +1,224 @@
+{
+  "control_group": {
+    "id": 173
+  },
+  "dublin_core_group": {
+    "title": "Catastro Rural Huayhuash (MIDAGRI)",
+    "creator_group": [
+      {
+        "creator_name": "MIDAGRI"
+      }
+    ],
+    "url": "https://georural.midagri.gob.pe/geoservicios/rest/services/public/Catastro_Rural/MapServer/0",
+    "publisher_group": [
+      {
+        "publisher_name": "MIDAGRI"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Cordillera Huayhuash",
+        "coverage_identifier": "3938961",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "description": "Catastro Rural Huayhuash de la sistema MIDAGRI. Hay problemas graves con este base debido a un fluye de infromacion problematico desde las regiones a la oficina nacional. ",
+    "provenance": "MIDAGRI",
+    "subject_group": [
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": " Catastro Rural"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "multipolygon",
+    "epsg": 4326,
+    "extent": "TBD",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_catastrorural_midagri/download -p /data/hh_catastrorural_midagri/etl\nchmod -R 777 /data/hh_catastrorural_midagri\ncd /data/hh_catastrorural_midagri\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr --config GDAL_HTTP_UNSAFESSL YES -nln hh_catastrorural_midagri download/hh_catastrorural_midagri.json 'https://georural.midagri.gob.pe/geoservicios/rest/services/public/Catastro_Rural/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_catastrorural_midagri.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_catastrorural_midagri.json -nlt multipolygon -nln hh_catastrorural_midagri\necho success: hh_catastrorural_midagri.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_catastrorural_midagri\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_catastrorural_midagri DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_catastrorural_midagri',\n  'geom_local', 5387, 'multipolygon', 2\n);\nUPDATE hh_catastrorural_midagri\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\nCREATE INDEX hh_catastrorural_midagri_geom_local_idx\n  ON hh_catastrorural_midagri\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_catastrorural_midagri/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_catastrorural_midagri.shp PG:\"<postgres connection>\" hh_catastrorural_midagri\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_catastrorural_midagri.shp.tar.gz\ntar -czf derived/hh_catastrorural_midagri.shp.tar.gz meta_dcat_hh_catastrorural_midagri.json -C derived hh_catastrorural_midagri.shp hh_catastrorural_midagri.prj hh_catastrorural_midagri.shx hh_catastrorural_midagri.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_catastrorural_midagri.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_catastrorural_midagri.gpkg PG:\"<postgres connection>\" -select \"objectid,id_dist,cod_predio_sset,observacion,num_predio,cod_predio,hoja,area_ha,perimetro,centroid_e,centroid_n,origen,datum,calculo,id_plano,shape,st_area(shape),st_length(shape),cod_proy,geom\" hh_catastrorural_midagri\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_catastrorural_midagri.gpkg.tar.gz\ntar -czf derived/hh_catastrorural_midagri.gpkg.tar.gz meta_dcat_hh_catastrorural_midagri.json -C derived hh_catastrorural_midagri.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_catastrorural_midagri.json\nogr2ogr -f GeoJSON -overwrite derived/hh_catastrorural_midagri.json PG:\"<postgres connection>\" -select \"objectid,id_dist,cod_predio_sset,observacion,num_predio,cod_predio,hoja,area_ha,perimetro,centroid_e,centroid_n,origen,datum,calculo,id_plano,shape,st_area(shape),st_length(shape),cod_proy,geom\" hh_catastrorural_midagri\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_catastrorural_midagri.geojson.tar.gz\ntar -czf derived/hh_catastrorural_midagri.geojson.tar.gz meta_dcat_hh_catastrorural_midagri.json -C derived hh_catastrorural_midagri.json\n\n# Move into correct directory\ncd /data/hh_catastrorural_midagri/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      [
+        {
+          "contact_name": "Timothy B. Norris",
+          "contact_last_name": "Norris",
+          "contact_first_name": "Timothy",
+          "contact_email": "tnorris@miami.edu",
+          "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+          "contact_identifier_schema": "orcid",
+          "contact_identifier_schema_uri": "https://orcid.org/",
+          "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+          "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+          "contact_affiliation_schema": "ror",
+          "contact_affiliation_schema_uri": "https://ror.org/"
+        }
+      ]
+    ]
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "objectid"
+      },
+      {
+        "value_field": "id_dist"
+      },
+      {
+        "value_field": "cod_predio_sset"
+      },
+      {
+        "value_field": "observacion"
+      },
+      {
+        "value_field": "num_predio"
+      },
+      {
+        "value_field": "cod_predio"
+      },
+      {
+        "value_field": "hoja"
+      },
+      {
+        "value_field": "area_ha"
+      },
+      {
+        "value_field": "perimetro"
+      },
+      {
+        "value_field": "centroid_e"
+      },
+      {
+        "value_field": "centroid_n"
+      },
+      {
+        "value_field": "origen"
+      },
+      {
+        "value_field": "datum"
+      },
+      {
+        "value_field": "calculo"
+      },
+      {
+        "value_field": "id_plano"
+      },
+      {
+        "value_field": "shape"
+      },
+      {
+        "value_field": "st_area(shape)"
+      },
+      {
+        "value_field": "st_length(shape)"
+      },
+      {
+        "value_field": "cod_proy"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "objectid"
+      },
+      {
+        "attribute_name": "id_dist"
+      },
+      {
+        "attribute_name": "cod_predio_sset"
+      },
+      {
+        "attribute_name": "observacion"
+      },
+      {
+        "attribute_name": "num_predio"
+      },
+      {
+        "attribute_name": "cod_predio"
+      },
+      {
+        "attribute_name": "hoja"
+      },
+      {
+        "attribute_name": "area_ha"
+      },
+      {
+        "attribute_name": "perimetro"
+      },
+      {
+        "attribute_name": "centroid_e"
+      },
+      {
+        "attribute_name": "centroid_n"
+      },
+      {
+        "attribute_name": "origen"
+      },
+      {
+        "attribute_name": "datum"
+      },
+      {
+        "attribute_name": "calculo"
+      },
+      {
+        "attribute_name": "id_plano"
+      },
+      {
+        "attribute_name": "shape"
+      },
+      {
+        "attribute_name": "st_area(shape)"
+      },
+      {
+        "attribute_name": "st_length(shape)"
+      },
+      {
+        "attribute_name": "cod_proy"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_catastrorural_midagri/",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://georural.midagri.gob.pe/geoservicios/rest/services/public/Catastro_Rural/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_catastrorural_midagri"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_catastrorural_midagri",
+    "format": "json",
+    "etl_parameters": "--config GDAL_HTTP_UNSAFESSL YES",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:19:10",
+    "update_frequency": "10 years",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:19:11",
+  "meta": {
+    "instanceID": "1d537674-ab46-43f6-b2a2-59120960392"
+  }
+}

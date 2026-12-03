@@ -6,7 +6,7 @@
 # Data source: https://svi.cdc.gov/Documents/Data/2022/db/states/Florida.zip
 # Destination postGIS table: mdc_2022_svi_tract
 #
-# Created by etl() on 2026-10-09 22:52:33
+# Created by etl() on 2026-12-01 22:53:29
 # Do not edit directly
 
 # Move into correct directory

@@ -19,6 +19,10 @@ do_update=0 if date() < last_update + update_frequency else do_update = 1
 if do_update == 1 then
 wget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_county_park_boundaries.geojson 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CountyParkBoundaries_PROS_View_for_ALWAYS_ON/FeatureServer/1/query?outFields=*&where=1%3D1&spatialRefId=4326&f=geojson' 2>&1
 
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_county_park_boundaries.geojson 2>&1
+
 # load into postGIS with:
 ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/mdc_county_park_boundaries.geojson -nlt multipolygon -nln mdc_county_park_boundaries
 echo success: mdc_county_park_boundaries.geojson loaded with ogr2ogr

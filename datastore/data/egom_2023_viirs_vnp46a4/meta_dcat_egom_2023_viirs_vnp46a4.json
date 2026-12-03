@@ -22,7 +22,7 @@
   "prov:action": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/egom_2023_viirs_vnp46a4/download -p /data/egom_2023_viirs_vnp46a4/etl\nchmod -R 777 /data/egom_2023_viirs_vnp46a4\ncd /data/egom_2023_viirs_vnp46a4\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# load raster into postGIS with:\n    raster2pgsql -s 4326 -d -C -I -t auto VNP46A4.A2023001.h09v06.001.2024020041202.tif -F egom_2023_viirs_vnp46a4 > load_raster.sql\npsql <connection options> < load_raster.sql\nrm load_raster.sql\n\n# extract subdataset from hd5 and save as tif\ncd download\ngdalinfo HDF5:\"VNP46A4.A2023001.h09v06.001.2024020041202.h5\"://HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data_Fields/NearNadir_Composite_Snow_Free | grep BoundingCoord > bounds.txt\ngdal_translate -a_srs EPSG:4326 -a_ullr $(cat bounds.txt | grep West | cut -d = -f 2) $(cat bounds.txt | grep North | cut -d = -f 2) $(cat bounds.txt | grep East | cut -d = -f 2) $(cat bounds.txt | grep South | cut -d = -f 2) HDF5:\"VNP46A4.A2023001.h09v06.001.2024020041202.h5\"://HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data_Fields/NearNadir_Composite_Snow_Free VNP46A4.A2023001.h09v06.001.2024020041202.tif\nrm bounds.txt\ncd ..\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n",
   "prov:wasGeneratedBy": "GDSC automation (see Process Step)",
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
-  "gdsc:attributes": ["Radiance;Radiance as bidirectional reflectance distribution function (BRDF) in nanoWatts per square centimeter per steradian;VIIRS;int16;nW/cm^2/sr;;0;5086"],
+  "gdsc:attributes": ["Radiance;Radiance as bidirectional reflectance distribution function (BRDF) in nanoWatts per square centimeter per steradian;VIIRS;float;nW/cm^2/sr;;0;5086"],
   "gdsc:collections": ["mdc-health-outcomes"],
   "gdsc:functions": ["gdsc_zonal_statistics"],
   "gdsc:analyticConformsTo": "EPSG:6350",
@@ -30,10 +30,10 @@
   "gdsc:sponsor": ["IDSC;https://idsc.miami.edu", "Library;https://www.library.miami.edu"],
   "dcat:downloadURL": "https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2023001.h09v06.001.2024020041202.h5",
   "gdsc:tablename": "egom_2023_viirs_vnp46a4",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-05T22:49:11Z",
   "dct:accrualPeriodicity": "Never",
-  "gdsc:version": "2026-10-09T23:52:34Z",
+  "gdsc:version": "2026-12-02T22:19:21Z",
   "spdx:checksum": "TBD"
 }

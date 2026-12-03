@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "vector",
+  "geometry": "multilinestring",
+  "epsg": "EPSG:4326",
+  "extent": ["TBD"],
+  "fields": ["longitud", "objectid", "rasgo_prin", "rasgo_secu", "nombre", "cuenca", "caract", "obs", "provincia", "dpto", "distrito", "cod_facc", "cod_ign"],
+  "attributes": ["longitud", "objectid", "rasgo_prin", "rasgo_secu", "nombre", "cuenca", "caract", "obs", "provincia", "dpto", "distrito", "cod_facc", "cod_ign"],
+  "local_epsg": "EPSG:5387",
+  "derive": ["shp", "geojson", "gpkg"],
+  "service": ["API", "arcgis", "query"],
+  "source": "https://www.idep.gob.pe/geoportal/rest/services/SERVICIOS_IGN/HIDROGRAFIA_100K/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+  "file": ["hh_redhidrica_idep"],
+  "extension": "json",
+  "download": "esri_recursive_ogr",
+  "table": "hh_redhidrica_idep",
+  "format": "json",
+  "up": "true",
+  "podID": "gaia-db",
+  "update_frequency": "As Needed",
+  "checksum": "TBD",
+  "last_updated": "2026-12-02T19:19:44Z"
+}

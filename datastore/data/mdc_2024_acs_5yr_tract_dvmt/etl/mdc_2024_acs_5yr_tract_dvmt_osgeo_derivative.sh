@@ -6,7 +6,7 @@
 # Data source: https://api.census.gov/data/2024/acs/acs5/
 # Destination postGIS table: mdc_2024_acs_5yr_tract_dvmt
 #
-# Created by etl() on 2026-10-17 20:59:18
+# Created by etl() on 2026-12-01 22:54:32
 # Do not edit directly
 
 # Move into corrrect directory and create derivative directory in data package on osgeo

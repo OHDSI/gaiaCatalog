@@ -1,0 +1,81 @@
+#########
+# GDSC ETL is performed in two steps: shell script to ETL data into postgres
+# and then additional transformations with SQL in postGIS (if needed).
+####
+
+#########
+# Step 1 - bash script (pseudo code)
+####
+
+# create directory structure and move into it
+mkdir -p /data/hh_centrospoblados_inei/download -p /data/hh_centrospoblados_inei/etl
+chmod -R 777 /data/hh_centrospoblados_inei
+cd /data/hh_centrospoblados_inei
+
+# set update flag based on last update and update frequency
+do_update=0 if date() < last_update + update_frequency else do_update = 1
+
+# download if update flag is set:
+if do_update == 1 then
+curl -k -o download/hh_centrospoblados_inei.json 'https://maps.inei.gob.pe/T10Limites/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=T10Limites:ig_cpoblado&OUTPUTFORMAT=application/json&bbox=-77.33,-10.7,-76.55,-9.8,EPSG:4326' 2>&1
+
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_centrospoblados_inei.json 2>&1
+
+# load into postGIS with:
+ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/hh_centrospoblados_inei.json -nlt point -nln hh_centrospoblados_inei
+echo success: hh_centrospoblados_inei.json loaded with ogr2ogr
+
+
+#########
+# Step 2 - SQL script (pseudo code):
+####
+
+# remove duplicate points and make geometries valid:
+UPDATE hh_centrospoblados_inei
+  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));
+
+# add local geometry column and reproject existing geometries into local EPSG:
+ALTER TABLE hh_centrospoblados_inei DROP COLUMN IF EXISTS geom_local CASCADE;
+SELECT AddGeometryColumn (
+  'hh_centrospoblados_inei',
+  'geom_local', 5387, 'point', 2
+);
+UPDATE hh_centrospoblados_inei
+  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,5387)));
+CREATE INDEX hh_centrospoblados_inei_geom_local_idx
+  ON hh_centrospoblados_inei
+  USING GIST (geom_local);
+NOTIFY pgrst, 'reload schema';
+# Move into corrrect directory and create derivative directory in data package on osgeo
+cd /data/hh_centrospoblados_inei/
+mkdir -p derived
+
+# Create shapefile of table in derivate directory on osgeo 
+ogr2ogr -f "ESRI Shapefile" -overwrite derived/hh_centrospoblados_inei.shp PG:"<postgres connection>" hh_centrospoblados_inei
+
+# Create downloadable tarfile of shp in derivative directory on osgeo
+rm -f derived/hh_centrospoblados_inei.shp.tar.gz
+tar -czf derived/hh_centrospoblados_inei.shp.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.shp hh_centrospoblados_inei.prj hh_centrospoblados_inei.shx hh_centrospoblados_inei.dbf
+
+# Create gpkg of table in derivate directory on osgeo 
+rm -f derived/hh_centrospoblados_inei.gpkg
+ogr2ogr -f GPKG -overwrite derived/hh_centrospoblados_inei.gpkg PG:"<postgres connection>" -select "objectid,shape,ubigeo,codccpp,latitud,longitud,altitud,poblacion,idccpp,nombccpp,area,nombdep,nombprov,nombdist,totalviv,codvraem,nomdist,nomprov,nomdep,ceco_1001,ceco_1002,ceco_1301,viv_1002,viv_1004,viv_1012,viv_1018,viv_1302,viv_1304,geom" hh_centrospoblados_inei
+
+# Create downloadable tarfile of gpkg in derivative directory on osgeo
+rm -f derived/hh_centrospoblados_inei.gpkg.tar.gz
+tar -czf derived/hh_centrospoblados_inei.gpkg.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.gpkg
+
+# Create geojson of table in derivate directory on osgeo 
+rm -f derived/hh_centrospoblados_inei.json
+ogr2ogr -f GeoJSON -overwrite derived/hh_centrospoblados_inei.json PG:"<postgres connection>" -select "objectid,shape,ubigeo,codccpp,latitud,longitud,altitud,poblacion,idccpp,nombccpp,area,nombdep,nombprov,nombdist,totalviv,codvraem,nomdist,nomprov,nomdep,ceco_1001,ceco_1002,ceco_1301,viv_1002,viv_1004,viv_1012,viv_1018,viv_1302,viv_1304,geom" hh_centrospoblados_inei
+
+# Create downloadable tarfile of geojson in derivative directory on osgeo
+rm -f derived/hh_centrospoblados_inei.geojson.tar.gz
+tar -czf derived/hh_centrospoblados_inei.geojson.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.json
+
+# Move into correct directory
+cd /data/hh_centrospoblados_inei/
+
+

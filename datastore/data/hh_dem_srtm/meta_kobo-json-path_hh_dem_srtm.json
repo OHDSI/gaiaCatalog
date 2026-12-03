@@ -94,10 +94,8 @@
         "attribute_name": "elevation",
         "attribute_description": "Mean elevation above sea level",
         "attribute_source": "NASA JPL",
-        "attribute_type": "int16",
-        "attribute_unit": "meters",
-        "attribute_min_value": "850",
-        "attribute_max_value": "6477"
+        "attribute_type": "float",
+        "attribute_unit": "meters"
       }
     ],
     "tile_zoom_group": [
@@ -125,7 +123,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "rights_statement": "This data is open to the public and browse images are freely available without\nrestriction."
+    "rights_statement": "This data is open to the public and browse images are freely available without\nrestriction.",
+    "service_definition": "\u00a0"
   },
   "etl_group": {
     "source": "https://step.esa.int/auxdata/dem/SRTMGL1/",
@@ -139,14 +138,14 @@
     "format": "tif",
     "custom_etl": "srtm_merge_and_crop",
     "custom_parameters": "S10W077.SRTMGL1|S10W078.SRTMGL1|S11W077.SRTMGL1|S11W078.SRTMGL1|bbox;-77.33;-10.7;-76.55;-9.8",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:44:18",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:44:22",
+  "_submission_time": "2026-12-01 22:20:59",
   "meta": {
-    "instanceID": "52a1f20d-cd42-4ac5-b399-3802620017"
+    "instanceID": "c5d84fd3-df21-4156-ba6b-f7906872778"
   }
 }

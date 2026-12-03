@@ -106,7 +106,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "status": "draft"
+    "status": "draft",
+    "service_definition": "API|metadata|download"
   },
   "etl_group": {
     "source": "https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2022001.h09v06.002.2025156103308.h5",
@@ -122,14 +123,14 @@
     "format": "tif",
     "custom_etl": "hd5_extract",
     "custom_parameters": "//HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data_Fields/NearNadir_Composite_Snow_Free",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:52:42",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:52:42",
+  "_submission_time": "2026-12-01 22:06:13",
   "meta": {
-    "instanceID": "f7dd0828-e77f-4160-847d-97018458288"
+    "instanceID": "6c8a2b26-2cfc-46cb-8def-b9908910556"
   }
 }

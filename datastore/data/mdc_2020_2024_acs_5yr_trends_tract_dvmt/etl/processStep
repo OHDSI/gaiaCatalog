@@ -15,6 +15,16 @@ cd /data/mdc_2020_2024_acs_5yr_trends_tract_dvmt
 # set update flag based on last update and update frequency
 do_update=0 if date() < last_update + update_frequency else do_update = 1
 
+# load mdc_2024_acs_5yr_tract_dvmt as dependency (see mdc_2024_acs_5yr_tract_dvmt for details).
+
+# load mdc_2023_acs_5yr_tract_dvmt as dependency (see mdc_2023_acs_5yr_tract_dvmt for details).
+
+# load mdc_2022_acs_5yr_tract_dvmt as dependency (see mdc_2022_acs_5yr_tract_dvmt for details).
+
+# load mdc_2021_acs_5yr_tract_dvmt as dependency (see mdc_2021_acs_5yr_tract_dvmt for details).
+
+# load mdc_2020_acs_5yr_tract_dvmt as dependency (see mdc_2020_acs_5yr_tract_dvmt for details).
+
 psql -d $POSTGRES_DB -U $POSTGRES_USER -p $POSTGRES_PORT -h gaia-db -c "
 -- change column to jsonb
 ALTER TABLE mdc_2020_2024_acs_5yr_trends_tract_dvmt

@@ -1,0 +1,198 @@
+{
+  "control_group": {
+    "id": 164
+  },
+  "dublin_core_group": {
+    "title": "\u00c1reas Naturales Protegidas de Administraci\u00f3n Nacional Definitiva Huayhuash (SERNANP)",
+    "creator_group": [
+      {
+        "creator_name": "SERNANP"
+      }
+    ],
+    "url": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/0",
+    "publisher_group": [
+      {
+        "publisher_name": "SERNANP"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Per\u00fa",
+        "coverage_identifier": "3932488",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "publication_date": "2025-02-20",
+    "description": "Representa aquellos espacios geogr\u00e1ficos que fueron creados mediante una norma legal (Ley o Decreto Supremo), con car\u00e1cter definitivo con el prop\u00f3sito de conservar la diversidad biol\u00f3gica.\nLas \u00e1reas naturales protegidas con estatus definitivo:\n-Parque Nacional\n-Santuario Nacional\n-Santuario Hist\u00f3rico\n-Reserva Nacional\n-Refugio de Vida Silvestre\n-Bosque de Protecci\u00f3n\n-Reserva Paisaj\u00edstica\n-Reserva Comunal\n-Coto de Caza",
+    "provenance": "SERNANP",
+    "subject_group": [
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": " ANP de Administraci\u00f3n Nacional Definitiva"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "multipolygon",
+    "epsg": 4326,
+    "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_anpdefinitivas_sernanp/download -p /data/hh_anpdefinitivas_sernanp/etl\nchmod -R 777 /data/hh_anpdefinitivas_sernanp\ncd /data/hh_anpdefinitivas_sernanp\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_anpdefinitivas_sernanp download/hh_anpdefinitivas_sernanp.json 'https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_anpdefinitivas_sernanp.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_anpdefinitivas_sernanp.json -nlt multipolygon -nln hh_anpdefinitivas_sernanp\necho success: hh_anpdefinitivas_sernanp.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_anpdefinitivas_sernanp\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_anpdefinitivas_sernanp DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_anpdefinitivas_sernanp',\n  'geom_local', 5387, 'multipolygon', 2\n);\nUPDATE hh_anpdefinitivas_sernanp\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\nCREATE INDEX hh_anpdefinitivas_sernanp_geom_local_idx\n  ON hh_anpdefinitivas_sernanp\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_anpdefinitivas_sernanp/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_anpdefinitivas_sernanp.shp PG:\"<postgres connection>\" hh_anpdefinitivas_sernanp\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_anpdefinitivas_sernanp.shp.tar.gz\ntar -czf derived/hh_anpdefinitivas_sernanp.shp.tar.gz meta_dcat_hh_anpdefinitivas_sernanp.json -C derived hh_anpdefinitivas_sernanp.shp hh_anpdefinitivas_sernanp.prj hh_anpdefinitivas_sernanp.shx hh_anpdefinitivas_sernanp.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_anpdefinitivas_sernanp.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_anpdefinitivas_sernanp.gpkg PG:\"<postgres connection>\" -select \"objectid,anp_cate,anp_codi,anp_nomb,anp_sect,anp_ubpo,anp_suleg,anp_uicn,anp_balec,anp_felec,anp_balem,anp_felem,shape,met_link,am_legal,geom\" hh_anpdefinitivas_sernanp\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_anpdefinitivas_sernanp.gpkg.tar.gz\ntar -czf derived/hh_anpdefinitivas_sernanp.gpkg.tar.gz meta_dcat_hh_anpdefinitivas_sernanp.json -C derived hh_anpdefinitivas_sernanp.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_anpdefinitivas_sernanp.json\nogr2ogr -f GeoJSON -overwrite derived/hh_anpdefinitivas_sernanp.json PG:\"<postgres connection>\" -select \"objectid,anp_cate,anp_codi,anp_nomb,anp_sect,anp_ubpo,anp_suleg,anp_uicn,anp_balec,anp_felec,anp_balem,anp_felem,shape,met_link,am_legal,geom\" hh_anpdefinitivas_sernanp\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_anpdefinitivas_sernanp.geojson.tar.gz\ntar -czf derived/hh_anpdefinitivas_sernanp.geojson.tar.gz meta_dcat_hh_anpdefinitivas_sernanp.json -C derived hh_anpdefinitivas_sernanp.json\n\n# Move into correct directory\ncd /data/hh_anpdefinitivas_sernanp/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      {
+        "contact_name": "Timothy B. Norris",
+        "contact_last_name": "Norris",
+        "contact_first_name": "Timothy",
+        "contact_email": "tnorris@miami.edu",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/"
+      }
+    ]
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "objectid"
+      },
+      {
+        "value_field": "anp_cate"
+      },
+      {
+        "value_field": "anp_codi"
+      },
+      {
+        "value_field": "anp_nomb"
+      },
+      {
+        "value_field": "anp_sect"
+      },
+      {
+        "value_field": "anp_ubpo"
+      },
+      {
+        "value_field": "anp_suleg"
+      },
+      {
+        "value_field": "anp_uicn"
+      },
+      {
+        "value_field": "anp_balec"
+      },
+      {
+        "value_field": "anp_felec"
+      },
+      {
+        "value_field": "anp_balem"
+      },
+      {
+        "value_field": "anp_felem"
+      },
+      {
+        "value_field": "shape"
+      },
+      {
+        "value_field": "met_link"
+      },
+      {
+        "value_field": "am_legal"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "objectid"
+      },
+      {
+        "attribute_name": "anp_cate"
+      },
+      {
+        "attribute_name": "anp_codi"
+      },
+      {
+        "attribute_name": "anp_nomb"
+      },
+      {
+        "attribute_name": "anp_sect"
+      },
+      {
+        "attribute_name": "anp_ubpo"
+      },
+      {
+        "attribute_name": "anp_suleg"
+      },
+      {
+        "attribute_name": "anp_uicn"
+      },
+      {
+        "attribute_name": "anp_balec"
+      },
+      {
+        "attribute_name": "anp_felec"
+      },
+      {
+        "attribute_name": "anp_balem"
+      },
+      {
+        "attribute_name": "anp_felem"
+      },
+      {
+        "attribute_name": "shape"
+      },
+      {
+        "attribute_name": "met_link"
+      },
+      {
+        "attribute_name": "am_legal"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_anpdefinitivas_sernanp/",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_anpdefinitivas_sernanp"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_anpdefinitivas_sernanp",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:18:53",
+    "update_frequency": "As Needed",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:18:53",
+  "meta": {
+    "instanceID": "5ce36c5b-369d-408a-93f0-95950240577"
+  }
+}

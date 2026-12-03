@@ -6,7 +6,7 @@
 # Data source: ftp://ftp2.census.gov/geo/tiger/TIGER2020/ZCTA520/tl_2020_us_zcta520.zip
 # Destination postGIS table: us_2020_zcta
 #
-# Created by etl() on 2026-10-10 20:56:06
+# Created by etl() on 2026-12-01 23:03:37
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

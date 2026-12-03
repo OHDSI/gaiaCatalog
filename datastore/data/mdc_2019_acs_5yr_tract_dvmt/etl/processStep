@@ -15,6 +15,8 @@ cd /data/mdc_2019_acs_5yr_tract_dvmt
 # set update flag based on last update and update frequency
 do_update=0 if date() < last_update + update_frequency else do_update = 1
 
+# load fl_2019_tl_tract as dependency (see fl_2019_tl_tract for details).
+
 # download specific variables from the census API, reformat census json to csv,
 # and load as individual tables into postGIS with ogr2ogr.
 if do_update = 1 then

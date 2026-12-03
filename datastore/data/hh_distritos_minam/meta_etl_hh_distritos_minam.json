@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "vector",
+  "geometry": "multipolygon",
+  "epsg": "EPSG:4326",
+  "extent": ["TBD"],
+  "fields": ["objectid_1", "objectid", "iddist", "iddpto", "idprov", "nombdist", "nombprov", "nombdep", "dcto", "ley", "fecha", "nom_cap", "shape_leng", "shape_le_1", "shape_ar_1", "area_minam"],
+  "attributes": ["objectid_1", "objectid", "iddist", "iddpto", "idprov", "nombdist", "nombprov", "nombdep", "dcto", "ley", "fecha", "nom_cap", "shape_leng", "shape_le_1", "shape_ar_1", "area_minam"],
+  "local_epsg": "EPSG:5387",
+  "derive": ["shp", "geojson", "gpkg"],
+  "service": ["API", "arcgis", "query"],
+  "source": "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/ServicioBase/MapServer/12/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson",
+  "file": ["hh_distritos_minam"],
+  "extension": "json",
+  "download": "esri_recursive_ogr",
+  "table": "hh_distritos_minam",
+  "format": "json",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T19:19:57Z",
+  "update_frequency": "1 week",
+  "checksum": "TBD"
+}

@@ -15,6 +15,8 @@ cd /data/mdc_2020_svi_tract
 # set update flag based on last update and update frequency
 do_update=0 if date() < last_update + update_frequency else do_update = 1
 
+# load fl_2020_svi_tract as dependency (see fl_2020_svi_tract for details).
+
 # Create copy of geom dependency
 pg_dump -d $POSTGRES_DB -U $POSTGRES_USER -p $POSTGRES_PORT -h gaia-db -t fl_2020_svi_tract | sed 's/fl_2020_svi_tract/mdc_2020_svi_tract/g' | psql -d $POSTGRES_DB -U $POSTGRES_USER -p $POSTGRES_PORT -h gaia-db 
 

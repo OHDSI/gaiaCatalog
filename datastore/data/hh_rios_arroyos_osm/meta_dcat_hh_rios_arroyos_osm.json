@@ -32,10 +32,10 @@
   "gdsc:sponsor": ["IDSC;https://idsc.miami.edu", "Library;https://www.library.miami.edu"],
   "dcat:downloadURL": "https://overpass-api.de/api/interpreter?data=nwr%5B%22waterway%22~%22river|stream%22%5D%28-10.7,-77.33,-9.8,-76.55%29;%28._;>;%29;out;",
   "gdsc:tablename": "hh_rios_arroyos_osm",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-17T22:43:11Z",
   "dct:accrualPeriodicity": "As Needed",
-  "gdsc:version": "2026-10-17T22:43:12Z",
+  "gdsc:version": "2026-12-01T22:21:09Z",
   "spdx:checksum": "TBD"
 }

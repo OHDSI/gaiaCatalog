@@ -17,6 +17,8 @@ do_update=0 if date() < last_update + update_frequency else do_update = 1
 
 # load us_2021_nlcd_tcc_v4 as dependency (see us_2021_nlcd_tcc_v4 for details).
 
+# load fl_2022_tl_cousub as dependency (see fl_2022_tl_cousub for details).
+
 # clip raster with geometry as:
   gdalwarp -cutline PG:"<postgres connection>" -csql "SELECT geom FROM fl_2022_tl_cousub WHERE countyfp='086'" -crop_to_cutline -s_srs EPSG:5070 -t_srs EPSG:4326 /data/us_2021_nlcd_tcc_v4/download/nlcd_tcc_conus_2021_v2021-4.tif download/mdc_2021_nlcd_tcc_v4.tif
  

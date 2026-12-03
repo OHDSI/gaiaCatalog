@@ -16,7 +16,7 @@
   "etl_parameters": "-t 56x56",
   "custom_etl": "clip_raster",
   "custom_parameters": "us_2021_nlcd_land_cover|fl_2022_tl_cousub|countyfp='086'|",
-  "up": "true",
+  "up": "false",
   "podID": "gaia-db",
   "last_updated": "2026-10-17T22:26:25Z",
   "update_frequency": "Never",

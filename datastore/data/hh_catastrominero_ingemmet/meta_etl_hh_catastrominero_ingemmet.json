@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "vector",
+  "geometry": "multipolygon",
+  "epsg": "EPSG:4326",
+  "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+  "fields": ["objectid", "codigou", "fec_denu", "concesion", "tit_conces", "hectagis", "estado", "d_estado", "hor_denu", "carta", "zona", "demagis", "observ", "leyenda", "estado_minem", "resol_exti", "fecha_resol_exti", "desic_resol_ext", "ubica_exp", "califica", "sustancia", "depa", "provi", "distri", "direccion", "hasdatum", "fecha_actualizacion"],
+  "attributes": ["objectid;;INGEMMET;integer;", "codigou;;INGEMMET;string;", "fec_denu;;INGEMMET;int64;", "concesion;;INGEMMET;string;", "tit_conces;;INGEMMET;string;", "hectagis;;INGEMMET;real;", "estado;;INGEMMET;string;", "d_estado;;INGEMMET;string;", "hor_denu;;INGEMMET;datetime;", "carta;;INGEMMET;string;", "zona;;INGEMMET;string;", "demagis;;INGEMMET;string;", "observ;;INGEMMET;string;", "leyenda;;INGEMMET;string;", "estado_minem;;INGEMMET;string;", "resol_exti;;INGEMMET;string;", "fecha_resol_exti;;INGEMMET;int64;", "desic_resol_ext;;INGEMMET;string;", "ubica_exp;;INGEMMET;string;", "califica;;INGEMMET;string;", "sustancia;;INGEMMET;string;", "depa;;INGEMMET;string;", "provi;;INGEMMET;string;", "distri;;INGEMMET;string;", "direccion;;INGEMMET;string;", "hasdatum;;INGEMMET;real;", "fecha_actualizacion;;INGEMMET;int64;"],
+  "local_epsg": "EPSG:5387",
+  "derive": ["shp", "geojson", "gpkg"],
+  "service": ["API", "arcgis", "query"],
+  "source": "https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+  "file": ["hh_catastrominero_ingemmet"],
+  "extension": "json",
+  "download": "esri_recursive_ogr",
+  "table": "hh_catastrominero_ingemmet",
+  "format": "json",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T19:19:14Z",
+  "update_frequency": "1 day",
+  "checksum": "TBD"
+}

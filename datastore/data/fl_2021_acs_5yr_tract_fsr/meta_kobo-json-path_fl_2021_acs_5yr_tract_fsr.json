@@ -127,91 +127,71 @@
         "attribute_name": "total_population",
         "attribute_description": "Total population in census tract",
         "attribute_source": "B01001_001E",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "22085"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "hispanic_population",
         "attribute_description": "Number of people who identify as Hispanic or Latino any race",
         "attribute_source": "B01001I_001E",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "9345"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "creole_speaking",
         "attribute_description": "Number of Creole speaking people in the tract",
         "attribute_source": "C16001_008E",
         "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "2356"
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "latin_america_born",
         "attribute_description": "Number of people who migrated from Latin America and the Caribbean",
         "attribute_source": "B05007_048E+B05007_045E+B05007_051E+B05007_042E",
         "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "4944"
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "persons_4_years_old_and_younger",
         "attribute_description": "Number of people 4 years old and younger",
         "attribute_source": "B01001_003E+B01001_027E",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "1652"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "age_of_5_and_19",
         "attribute_description": "Number of people with age of 5 to 20",
         "attribute_source": "(B01001_004E:B01001_007E)+(B01001_028E:B01001_031E)",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "9221"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "persons_between_the_age_of_20_and_64",
         "attribute_description": "Number of people between the age of 20 and 65",
         "attribute_source": "(B01001_008E:B01001_019E)+(B01001_032E:B01001_043E)",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "11870"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "persons_65_years_old_and_over",
         "attribute_description": "Number of people 65 years old and over",
         "attribute_source": "(B01001_020E:B01001_025E)+(B01001_044E:B01001_049E)",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "8868"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "born_in_haiti",
         "attribute_description": "Number of people born in Haiti",
         "attribute_source": "B05006_138E",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "2770"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       },
       {
         "attribute_name": "born_in_venezuela",
         "attribute_description": "Number of people born in Venezuela",
         "attribute_source": "B05006_164E",
-        "attribute_type": "int4",
-        "attribute_unit": "people",
-        "attribute_min_value": "0",
-        "attribute_max_value": "3054"
+        "attribute_type": "integer",
+        "attribute_unit": "people"
       }
     ],
     "no_data_group": [
@@ -236,7 +216,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "disclaimer": "The Software is provided to the User and those who may take by, through or under it, \u201cas is,\u201d without any warranty (whether express or implied) or representation whatsoever, including but not limited to any warranty of merchantability. The Software is taken hereunder without any right to support or to any improvements, extensions, or modifications, except as may be agreed to separately, in writing, by Commerce.\n\nUser, on behalf of itself and all others who take by, through or under it, hereby and forever waives, releases, and discharges the United States/Commerce and all its instrumentalities from any and all liabilities and obligations in connection with the use, application, sale or conveyance of the Software. User shall indemnify and hold harmless the United States/Commerce and its instrumentalities from all claims, liabilities, demands, damages, expenses, and losses arising from or in connection with User's use, application, sale or conveyance of the Software, including those who take by, through or under User whether or not User was directly involved. This provision will survive termination of this Agreement and will include any and all claims or liabilities arising under intellectual property rights, such as patents, copyrights, trademarks, and trade secrets. If User of software is an Executive Agency of the United States, this clause is not applicable.\n\nThe construction, validity, performance, and effect of this Agreement for all purposes will be governed by Federal law of the United States.\n\nUser agrees to make a good faith effort to use the Software in a way that does not cause damage, harm, or embarrassment to the United States/Commerce. The United States/Commerce expressly reserve all rights and remedies."
+    "disclaimer": "The Software is provided to the User and those who may take by, through or under it, \u201cas is,\u201d without any warranty (whether express or implied) or representation whatsoever, including but not limited to any warranty of merchantability. The Software is taken hereunder without any right to support or to any improvements, extensions, or modifications, except as may be agreed to separately, in writing, by Commerce.\n\nUser, on behalf of itself and all others who take by, through or under it, hereby and forever waives, releases, and discharges the United States/Commerce and all its instrumentalities from any and all liabilities and obligations in connection with the use, application, sale or conveyance of the Software. User shall indemnify and hold harmless the United States/Commerce and its instrumentalities from all claims, liabilities, demands, damages, expenses, and losses arising from or in connection with User's use, application, sale or conveyance of the Software, including those who take by, through or under User whether or not User was directly involved. This provision will survive termination of this Agreement and will include any and all claims or liabilities arising under intellectual property rights, such as patents, copyrights, trademarks, and trade secrets. If User of software is an Executive Agency of the United States, this clause is not applicable.\n\nThe construction, validity, performance, and effect of this Agreement for all purposes will be governed by Federal law of the United States.\n\nUser agrees to make a good faith effort to use the Software in a way that does not cause damage, harm, or embarrassment to the United States/Commerce. The United States/Commerce expressly reserve all rights and remedies.",
+    "service_definition": "API|census"
   },
   "etl_group": {
     "source": "https://api.census.gov/data/2021/acs/acs5/",
@@ -255,14 +236,14 @@
     ],
     "custom_etl": "acs_custom_aggregate",
     "custom_parameters": "for=tract:*|in=state:12",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:34:37",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:35:02",
+  "_submission_time": "2026-12-01 22:09:36",
   "meta": {
-    "instanceID": "f38b3c4f-3ab0-4a23-b0d5-56801881148"
+    "instanceID": "cd85c95b-362d-4c1f-af43-15487116333"
   }
 }

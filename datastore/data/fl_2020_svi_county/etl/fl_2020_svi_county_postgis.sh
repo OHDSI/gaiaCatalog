@@ -6,7 +6,7 @@
 # Data source: https://svi.cdc.gov/Documents/Data/2020/db/states_counties/Florida_county.zip
 # Destination postGIS table: fl_2020_svi_county
 #
-# Created by etl() on 2026-10-17 21:30:33
+# Created by etl() on 2026-12-01 22:09:25
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

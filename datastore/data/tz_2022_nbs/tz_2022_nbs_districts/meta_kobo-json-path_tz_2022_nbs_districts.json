@@ -92,7 +92,7 @@
         "attribute_name": "dist_code",
         "attribute_description": "Unique district code",
         "attribute_source": "Tanzania National Bureau of Statistics",
-        "attribute_type": "numeric"
+        "attribute_type": "varchar"
       },
       {
         "attribute_name": "\ndist_name",
@@ -151,8 +151,8 @@
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:53:11",
+  "_submission_time": "2026-12-01 22:59:03",
   "meta": {
-    "instanceID": "d94be7eb-03bb-429c-b260-a65746472"
+    "instanceID": "7d9dd74b-348d-473c-b396-11220269778"
   }
 }

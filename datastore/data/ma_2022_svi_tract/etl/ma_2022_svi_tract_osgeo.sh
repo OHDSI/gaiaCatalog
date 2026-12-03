@@ -6,7 +6,7 @@
 # Data source: https://svi.cdc.gov/Documents/Data/2022/db/states/Massachusetts.zip
 # Destination postGIS table: ma_2022_svi_tract
 #
-# Created by etl() on 2026-10-09 22:51:38
+# Created by etl() on 2026-12-01 22:30:14
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

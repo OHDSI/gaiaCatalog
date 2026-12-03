@@ -1,0 +1,145 @@
+{
+  "control_group": {
+    "id": 185
+  },
+  "dublin_core_group": {
+    "title": "Red Vial Departamental Huayhuash (IGN)",
+    "creator_group": [
+      {
+        "creator_name": "MTC"
+      }
+    ],
+    "url": "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicio_Degradacion_tematicas/MapServer/2",
+    "publisher_group": [
+      {
+        "publisher_name": "MINAM"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Cordillera Huayhuash",
+        "coverage_identifier": "3938961",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "description": "Los datos corresponden a las carreteras que constituyen la red vial circunscrita al \u00e1mbito de un Gobierno Regional; articulando b\u00e1sicamente a la Red Vial Nacional con la Red Vial Vecinal o Rural.",
+    "provenance": "Direct from source.",
+    "subject_group": [
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Red Vial Departamental"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "multilinestring",
+    "epsg": 4326,
+    "extent": "TBD",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_rvdepartamental_ign/download -p /data/hh_rvdepartamental_ign/etl\nchmod -R 777 /data/hh_rvdepartamental_ign\ncd /data/hh_rvdepartamental_ign\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_rvdepartamental_ign download/hh_rvdepartamental_ign.json 'https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicio_Degradacion_tematicas/MapServer/2/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_rvdepartamental_ign.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_rvdepartamental_ign.json -nlt multilinestring -nln hh_rvdepartamental_ign\necho success: hh_rvdepartamental_ign.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_rvdepartamental_ign\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_rvdepartamental_ign DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_rvdepartamental_ign',\n  'geom_local', 5387, 'multilinestring', 2\n);\nUPDATE hh_rvdepartamental_ign\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\nCREATE INDEX hh_rvdepartamental_ign_geom_local_idx\n  ON hh_rvdepartamental_ign\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_rvdepartamental_ign/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_rvdepartamental_ign.shp PG:\"<postgres connection>\" hh_rvdepartamental_ign\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_rvdepartamental_ign.shp.tar.gz\ntar -czf derived/hh_rvdepartamental_ign.shp.tar.gz meta_dcat_hh_rvdepartamental_ign.json -C derived hh_rvdepartamental_ign.shp hh_rvdepartamental_ign.prj hh_rvdepartamental_ign.shx hh_rvdepartamental_ign.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_rvdepartamental_ign.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_rvdepartamental_ign.gpkg PG:\"<postgres connection>\" -select \"objectid,longitud,dpto,ruta_d044,red_044,supercicie,geom\" hh_rvdepartamental_ign\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_rvdepartamental_ign.gpkg.tar.gz\ntar -czf derived/hh_rvdepartamental_ign.gpkg.tar.gz meta_dcat_hh_rvdepartamental_ign.json -C derived hh_rvdepartamental_ign.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_rvdepartamental_ign.json\nogr2ogr -f GeoJSON -overwrite derived/hh_rvdepartamental_ign.json PG:\"<postgres connection>\" -select \"objectid,longitud,dpto,ruta_d044,red_044,supercicie,geom\" hh_rvdepartamental_ign\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_rvdepartamental_ign.geojson.tar.gz\ntar -czf derived/hh_rvdepartamental_ign.geojson.tar.gz meta_dcat_hh_rvdepartamental_ign.json -C derived hh_rvdepartamental_ign.json\n\n# Move into correct directory\ncd /data/hh_rvdepartamental_ign/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      [
+        {
+          "contact_name": "Timothy B. Norris",
+          "contact_last_name": "Norris",
+          "contact_first_name": "Timothy",
+          "contact_email": "tnorris@miami.edu",
+          "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+          "contact_identifier_schema": "orcid",
+          "contact_identifier_schema_uri": "https://orcid.org/",
+          "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+          "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+          "contact_affiliation_schema": "ror",
+          "contact_affiliation_schema_uri": "https://ror.org/"
+        }
+      ]
+    ]
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "objectid"
+      },
+      {
+        "value_field": "longitud"
+      },
+      {
+        "value_field": "dpto"
+      },
+      {
+        "value_field": "ruta_d044"
+      },
+      {
+        "value_field": "red_044"
+      },
+      {
+        "value_field": "supercicie"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "objectid"
+      },
+      {
+        "attribute_name": "longitud"
+      },
+      {
+        "attribute_name": "dpto"
+      },
+      {
+        "attribute_name": "ruta_d044"
+      },
+      {
+        "attribute_name": "red_044"
+      },
+      {
+        "attribute_name": "supercicie"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_rvdepartamental_ign/",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicio_Degradacion_tematicas/MapServer/2/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_rvdepartamental_ign"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_rvdepartamental_ign",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "update_frequency": "As Needed",
+    "checksum": "TBD",
+    "last_updated": "2026-12-02 19:19:36"
+  },
+  "_submission_time": "2026-12-02 18:19:37",
+  "meta": {
+    "instanceID": "e3a1f7bf-e53b-4907-9fb9-89300272170"
+  }
+}

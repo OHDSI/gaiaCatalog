@@ -167,16 +167,16 @@
         "attribute_description": "Census land area",
         "attribute_source": "U.S Census Bureau",
         "attribute_type": "numeric",
-        "attribute_min_value": "0.00",
-        "attribute_max_value": "2841267929.00"
+        "attribute_min_value": "0",
+        "attribute_max_value": "2841267929"
       },
       {
         "attribute_name": "awater",
         "attribute_description": "Census water area",
         "attribute_source": "U.S Census Bureau",
         "attribute_type": "numeric",
-        "attribute_min_value": "0.00",
-        "attribute_max_value": "3353801841.00"
+        "attribute_min_value": "0",
+        "attribute_max_value": "3353801841"
       },
       {
         "attribute_name": "intplat",
@@ -221,14 +221,14 @@
     "download": "wget",
     "table_name": "fl_2019_tl_tract",
     "format": "shp",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 13:24:48",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 15:40:42",
+  "_submission_time": "2026-12-01 22:35:48",
   "meta": {
-    "instanceID": "d76bc68c-5072-45b9-bbaa-35275217766"
+    "instanceID": "a627558e-545d-4f60-ad60-e6751340551"
   }
 }

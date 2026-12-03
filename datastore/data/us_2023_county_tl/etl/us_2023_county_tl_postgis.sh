@@ -6,7 +6,7 @@
 # Data source: ftp://ftp2.census.gov/geo/tiger/TIGER2023/COUNTY/tl_2023_us_county.zip
 # Destination postGIS table: us_2023_county_tl
 #
-# Created by etl() on 2026-10-09 22:54:10
+# Created by etl() on 2026-12-01 23:03:53
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

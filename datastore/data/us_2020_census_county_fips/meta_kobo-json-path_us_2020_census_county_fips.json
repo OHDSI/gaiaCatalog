@@ -99,7 +99,8 @@
   },
   "collection_group": {
     "collections": "us-census",
-    "derivative_url": "/data/us_2020_census_county_fips/"
+    "derivative_url": "/data/us_2020_census_county_fips/",
+    "service_definition": "\u00a0"
   },
   "etl_group": {
     "source": "https://api.census.gov/data/2020/dec/dp?get=NAME&for=county:*",
@@ -112,14 +113,14 @@
     "table_name": "us_2020_census_county_fips",
     "format": "json",
     "custom_etl": "census_fips",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-09-09 15:46:57",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-18 12:51:56",
+  "_submission_time": "2026-12-01 23:03:46",
   "meta": {
-    "instanceID": "a5e0cd2d-23ac-46ee-90cd-21319447670"
+    "instanceID": "97716c0f-2a00-4220-883d-11907664229"
   }
 }

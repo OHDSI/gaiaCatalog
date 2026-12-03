@@ -16,7 +16,6 @@
   "dct:language": "en",
   "dct:extent": ["0", "0"],
   "adms:representationTechnique": "table",
-  "dcat:bbox": ["TBD"],
   "prov:action": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/kenya_ppd_survey_2014/download -p /data/kenya_ppd_survey_2014/etl\nchmod -R 777 /data/kenya_ppd_survey_2014\ncd /data/kenya_ppd_survey_2014\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# remove spaces, periods, and leading numerical digits in column headers (if needed)\n  if (head -n 1 download/kenya_ppd_survey_2014.csv | grep -qE '\\s|\\.|\\\"[0-9]'); then\n    sed -i '1s/ /_/g; 1s/\\.//g; 1s/\\\"\\([0-9]\\)/\\\"n\\1/g' download/kenya_ppd_survey_2014.csv 2>&1\n  fi\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/kenya_ppd_survey_2014.csv -nln kenya_ppd_survey_2014\necho success: kenya_ppd_survey_2014.csv loaded with ogr2ogr\n\n",
   "prov:wasGeneratedBy": "GDSC automation (see Process Step)",
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
@@ -26,8 +25,8 @@
   "gdsc:tablename": "kenya_ppd_survey_2014",
   "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
-  "dct:modified": "0001-01-01T00:00:00Z",
+  "dct:modified": "2026-10-11T11:12:39Z",
   "dct:accrualPeriodicity": "As Needed",
-  "gdsc:version": "2026-10-09T23:51:27Z",
+  "gdsc:version": "2026-12-01T22:21:13Z",
   "dcat:accessURL": "/data/kenya_ppd_survey_2014/"
 }

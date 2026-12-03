@@ -1,0 +1,681 @@
+{
+  "control_group": {
+    "id": 208
+  },
+  "dublin_core_group": {
+    "title": "Centros Poblados Huayhuash (IDEP-INEI)",
+    "creator_group": [
+      {
+        "creator_name": "IDEP"
+      },
+      {
+        "creator_name": "INEI"
+      }
+    ],
+    "url": "https://www.idep.gob.pe/geoportal/rest/services/DATOS_GEOESPACIALES/CENTROS_POBLADOS_DISPERSOS/FeatureServer/0",
+    "publisher_group": [
+      {
+        "publisher_name": "IDEP"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Cordillera Huayhuash",
+        "coverage_identifier": "3938961",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "publication_date": "2017-01-01",
+    "description": "Centros Poblados de Huayuhash",
+    "provenance": "INEI 2017 Censo",
+    "subject_group": [
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": " Centros poblados"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "point",
+    "epsg": 4326,
+    "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_centrospoblados_dispersos_idep/download -p /data/hh_centrospoblados_dispersos_idep/etl\nchmod -R 777 /data/hh_centrospoblados_dispersos_idep\ncd /data/hh_centrospoblados_dispersos_idep\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_centrospoblados_dispersos_idep download/hh_centrospoblados_dispersos_idep.json 'https://www.idep.gob.pe/geoportal/rest/services/DATOS_GEOESPACIALES/CENTROS_POBLADOS_DISPERSOS/FeatureServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_centrospoblados_dispersos_idep.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_centrospoblados_dispersos_idep.json -nlt point -nln hh_centrospoblados_dispersos_idep\necho success: hh_centrospoblados_dispersos_idep.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_centrospoblados_dispersos_idep\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_centrospoblados_dispersos_idep DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_centrospoblados_dispersos_idep',\n  'geom_local', 5387, 'point', 2\n);\nUPDATE hh_centrospoblados_dispersos_idep\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,5387)));\nCREATE INDEX hh_centrospoblados_dispersos_idep_geom_local_idx\n  ON hh_centrospoblados_dispersos_idep\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_centrospoblados_dispersos_idep/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_centrospoblados_dispersos_idep.shp PG:\"<postgres connection>\" hh_centrospoblados_dispersos_idep\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_dispersos_idep.shp.tar.gz\ntar -czf derived/hh_centrospoblados_dispersos_idep.shp.tar.gz meta_dcat_hh_centrospoblados_dispersos_idep.json -C derived hh_centrospoblados_dispersos_idep.shp hh_centrospoblados_dispersos_idep.prj hh_centrospoblados_dispersos_idep.shx hh_centrospoblados_dispersos_idep.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_centrospoblados_dispersos_idep.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_centrospoblados_dispersos_idep.gpkg PG:\"<postgres connection>\" -select \"fuente,descarga,gid,cod_dpto,nom_dpto,cod_prov,nom_prov,cod_dist,nom_dist,cod_ccpp,nom_ccpp,num_viv_pa,num_hogare,pob_total,c5_p2_2,gr_edad_1,gr_edad_2,gr_edad_3,gr_edad_4,gr_edad_5,c5_p8_6,c5_p9_3,c5_p9_4,c5_p9_5,c5_p9_6,c5_p12_2,p_sex_m,p_ge_0a14,p_ge_15a29,p_ge_30a44,p_ge_45a64,p_ge_65ym,p_af_ning,p_dl_hab,p_dl_mov,p_dl_ent,p_dl_rel,p_lees_no,c2_p3_1,c2_p3_3,c2_p3_4,c2_p3_5,c2_p3_7,c2_p5_6,c2_p12_1,c3_p1_2,c3_p1_5,vs_agua_rp,pvs_agua_r,vs_sh,pvs_sh,vs_aelec,pvs_aelec,pv_ptierra,ph_lenna,hs_pclptb,phs_pclptb,hs_tcelu,phs_tcelu,hs_inter,phs_inter,pv_ladri,pv_adobe,pv_tapia,pv_quin,pv_mader,pv_1hab,ph_gasb,viv_pa_op,tipo,cod_tipo,id_ccpp,dpto,prov,dist,ccpp,pob_et14,pob_et14_p,pob_ocup,pob_ocup_p,epatro,epatro_p,indep,indep_p,emple,emple_p,obre,obre_p,negfam,negfam_p,thog,thog_p,cp_etiq,geom\" hh_centrospoblados_dispersos_idep\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_dispersos_idep.gpkg.tar.gz\ntar -czf derived/hh_centrospoblados_dispersos_idep.gpkg.tar.gz meta_dcat_hh_centrospoblados_dispersos_idep.json -C derived hh_centrospoblados_dispersos_idep.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_centrospoblados_dispersos_idep.json\nogr2ogr -f GeoJSON -overwrite derived/hh_centrospoblados_dispersos_idep.json PG:\"<postgres connection>\" -select \"fuente,descarga,gid,cod_dpto,nom_dpto,cod_prov,nom_prov,cod_dist,nom_dist,cod_ccpp,nom_ccpp,num_viv_pa,num_hogare,pob_total,c5_p2_2,gr_edad_1,gr_edad_2,gr_edad_3,gr_edad_4,gr_edad_5,c5_p8_6,c5_p9_3,c5_p9_4,c5_p9_5,c5_p9_6,c5_p12_2,p_sex_m,p_ge_0a14,p_ge_15a29,p_ge_30a44,p_ge_45a64,p_ge_65ym,p_af_ning,p_dl_hab,p_dl_mov,p_dl_ent,p_dl_rel,p_lees_no,c2_p3_1,c2_p3_3,c2_p3_4,c2_p3_5,c2_p3_7,c2_p5_6,c2_p12_1,c3_p1_2,c3_p1_5,vs_agua_rp,pvs_agua_r,vs_sh,pvs_sh,vs_aelec,pvs_aelec,pv_ptierra,ph_lenna,hs_pclptb,phs_pclptb,hs_tcelu,phs_tcelu,hs_inter,phs_inter,pv_ladri,pv_adobe,pv_tapia,pv_quin,pv_mader,pv_1hab,ph_gasb,viv_pa_op,tipo,cod_tipo,id_ccpp,dpto,prov,dist,ccpp,pob_et14,pob_et14_p,pob_ocup,pob_ocup_p,epatro,epatro_p,indep,indep_p,emple,emple_p,obre,obre_p,negfam,negfam_p,thog,thog_p,cp_etiq,geom\" hh_centrospoblados_dispersos_idep\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_dispersos_idep.geojson.tar.gz\ntar -czf derived/hh_centrospoblados_dispersos_idep.geojson.tar.gz meta_dcat_hh_centrospoblados_dispersos_idep.json -C derived hh_centrospoblados_dispersos_idep.json\n\n# Move into correct directory\ncd /data/hh_centrospoblados_dispersos_idep/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      {
+        "contact_name": "Timothy B. Norris",
+        "contact_last_name": "Norris",
+        "contact_first_name": "Timothy",
+        "contact_email": "tnorris@miami.edu",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/"
+      }
+    ],
+    "data_level": "derived"
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "fuente"
+      },
+      {
+        "value_field": "descarga"
+      },
+      {
+        "value_field": "gid"
+      },
+      {
+        "value_field": "cod_dpto"
+      },
+      {
+        "value_field": "nom_dpto"
+      },
+      {
+        "value_field": "cod_prov"
+      },
+      {
+        "value_field": "nom_prov"
+      },
+      {
+        "value_field": "cod_dist"
+      },
+      {
+        "value_field": "nom_dist"
+      },
+      {
+        "value_field": "cod_ccpp"
+      },
+      {
+        "value_field": "nom_ccpp"
+      },
+      {
+        "value_field": "num_viv_pa"
+      },
+      {
+        "value_field": "num_hogare"
+      },
+      {
+        "value_field": "pob_total"
+      },
+      {
+        "value_field": "c5_p2_2"
+      },
+      {
+        "value_field": "gr_edad_1"
+      },
+      {
+        "value_field": "gr_edad_2"
+      },
+      {
+        "value_field": "gr_edad_3"
+      },
+      {
+        "value_field": "gr_edad_4"
+      },
+      {
+        "value_field": "gr_edad_5"
+      },
+      {
+        "value_field": "c5_p8_6"
+      },
+      {
+        "value_field": "c5_p9_3"
+      },
+      {
+        "value_field": "c5_p9_4"
+      },
+      {
+        "value_field": "c5_p9_5"
+      },
+      {
+        "value_field": "c5_p9_6"
+      },
+      {
+        "value_field": "c5_p12_2"
+      },
+      {
+        "value_field": "p_sex_m"
+      },
+      {
+        "value_field": "p_ge_0a14"
+      },
+      {
+        "value_field": "p_ge_15a29"
+      },
+      {
+        "value_field": "p_ge_30a44"
+      },
+      {
+        "value_field": "p_ge_45a64"
+      },
+      {
+        "value_field": "p_ge_65ym"
+      },
+      {
+        "value_field": "p_af_ning"
+      },
+      {
+        "value_field": "p_dl_hab"
+      },
+      {
+        "value_field": "p_dl_mov"
+      },
+      {
+        "value_field": "p_dl_ent"
+      },
+      {
+        "value_field": "p_dl_rel"
+      },
+      {
+        "value_field": "p_lees_no"
+      },
+      {
+        "value_field": "c2_p3_1"
+      },
+      {
+        "value_field": "c2_p3_3"
+      },
+      {
+        "value_field": "c2_p3_4"
+      },
+      {
+        "value_field": "c2_p3_5"
+      },
+      {
+        "value_field": "c2_p3_7"
+      },
+      {
+        "value_field": "c2_p5_6"
+      },
+      {
+        "value_field": "c2_p12_1"
+      },
+      {
+        "value_field": "c3_p1_2"
+      },
+      {
+        "value_field": "c3_p1_5"
+      },
+      {
+        "value_field": "vs_agua_rp"
+      },
+      {
+        "value_field": "pvs_agua_r"
+      },
+      {
+        "value_field": "vs_sh"
+      },
+      {
+        "value_field": "pvs_sh"
+      },
+      {
+        "value_field": "vs_aelec"
+      },
+      {
+        "value_field": "pvs_aelec"
+      },
+      {
+        "value_field": "pv_ptierra"
+      },
+      {
+        "value_field": "ph_lenna"
+      },
+      {
+        "value_field": "hs_pclptb"
+      },
+      {
+        "value_field": "phs_pclptb"
+      },
+      {
+        "value_field": "hs_tcelu"
+      },
+      {
+        "value_field": "phs_tcelu"
+      },
+      {
+        "value_field": "hs_inter"
+      },
+      {
+        "value_field": "phs_inter"
+      },
+      {
+        "value_field": "pv_ladri"
+      },
+      {
+        "value_field": "pv_adobe"
+      },
+      {
+        "value_field": "pv_tapia"
+      },
+      {
+        "value_field": "pv_quin"
+      },
+      {
+        "value_field": "pv_mader"
+      },
+      {
+        "value_field": "pv_1hab"
+      },
+      {
+        "value_field": "ph_gasb"
+      },
+      {
+        "value_field": "viv_pa_op"
+      },
+      {
+        "value_field": "tipo"
+      },
+      {
+        "value_field": "cod_tipo"
+      },
+      {
+        "value_field": "id_ccpp"
+      },
+      {
+        "value_field": "dpto"
+      },
+      {
+        "value_field": "prov"
+      },
+      {
+        "value_field": "dist"
+      },
+      {
+        "value_field": "ccpp"
+      },
+      {
+        "value_field": "pob_et14"
+      },
+      {
+        "value_field": "pob_et14_p"
+      },
+      {
+        "value_field": "pob_ocup"
+      },
+      {
+        "value_field": "pob_ocup_p"
+      },
+      {
+        "value_field": "epatro"
+      },
+      {
+        "value_field": "epatro_p"
+      },
+      {
+        "value_field": "indep"
+      },
+      {
+        "value_field": "indep_p"
+      },
+      {
+        "value_field": "emple"
+      },
+      {
+        "value_field": "emple_p"
+      },
+      {
+        "value_field": "obre"
+      },
+      {
+        "value_field": "obre_p"
+      },
+      {
+        "value_field": "negfam"
+      },
+      {
+        "value_field": "negfam_p"
+      },
+      {
+        "value_field": "thog"
+      },
+      {
+        "value_field": "thog_p"
+      },
+      {
+        "value_field": "cp_etiq"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "fuente"
+      },
+      {
+        "attribute_name": "descarga"
+      },
+      {
+        "attribute_name": "gid"
+      },
+      {
+        "attribute_name": "cod_dpto"
+      },
+      {
+        "attribute_name": "nom_dpto"
+      },
+      {
+        "attribute_name": "cod_prov"
+      },
+      {
+        "attribute_name": "nom_prov"
+      },
+      {
+        "attribute_name": "cod_dist"
+      },
+      {
+        "attribute_name": "nom_dist"
+      },
+      {
+        "attribute_name": "cod_ccpp"
+      },
+      {
+        "attribute_name": "nom_ccpp"
+      },
+      {
+        "attribute_name": "num_viv_pa"
+      },
+      {
+        "attribute_name": "num_hogare"
+      },
+      {
+        "attribute_name": "pob_total"
+      },
+      {
+        "attribute_name": "c5_p2_2"
+      },
+      {
+        "attribute_name": "gr_edad_1"
+      },
+      {
+        "attribute_name": "gr_edad_2"
+      },
+      {
+        "attribute_name": "gr_edad_3"
+      },
+      {
+        "attribute_name": "gr_edad_4"
+      },
+      {
+        "attribute_name": "gr_edad_5"
+      },
+      {
+        "attribute_name": "c5_p8_6"
+      },
+      {
+        "attribute_name": "c5_p9_3"
+      },
+      {
+        "attribute_name": "c5_p9_4"
+      },
+      {
+        "attribute_name": "c5_p9_5"
+      },
+      {
+        "attribute_name": "c5_p9_6"
+      },
+      {
+        "attribute_name": "c5_p12_2"
+      },
+      {
+        "attribute_name": "p_sex_m"
+      },
+      {
+        "attribute_name": "p_ge_0a14"
+      },
+      {
+        "attribute_name": "p_ge_15a29"
+      },
+      {
+        "attribute_name": "p_ge_30a44"
+      },
+      {
+        "attribute_name": "p_ge_45a64"
+      },
+      {
+        "attribute_name": "p_ge_65ym"
+      },
+      {
+        "attribute_name": "p_af_ning"
+      },
+      {
+        "attribute_name": "p_dl_hab"
+      },
+      {
+        "attribute_name": "p_dl_mov"
+      },
+      {
+        "attribute_name": "p_dl_ent"
+      },
+      {
+        "attribute_name": "p_dl_rel"
+      },
+      {
+        "attribute_name": "p_lees_no"
+      },
+      {
+        "attribute_name": "c2_p3_1"
+      },
+      {
+        "attribute_name": "c2_p3_3"
+      },
+      {
+        "attribute_name": "c2_p3_4"
+      },
+      {
+        "attribute_name": "c2_p3_5"
+      },
+      {
+        "attribute_name": "c2_p3_7"
+      },
+      {
+        "attribute_name": "c2_p5_6"
+      },
+      {
+        "attribute_name": "c2_p12_1"
+      },
+      {
+        "attribute_name": "c3_p1_2"
+      },
+      {
+        "attribute_name": "c3_p1_5"
+      },
+      {
+        "attribute_name": "vs_agua_rp"
+      },
+      {
+        "attribute_name": "pvs_agua_r"
+      },
+      {
+        "attribute_name": "vs_sh"
+      },
+      {
+        "attribute_name": "pvs_sh"
+      },
+      {
+        "attribute_name": "vs_aelec"
+      },
+      {
+        "attribute_name": "pvs_aelec"
+      },
+      {
+        "attribute_name": "pv_ptierra"
+      },
+      {
+        "attribute_name": "ph_lenna"
+      },
+      {
+        "attribute_name": "hs_pclptb"
+      },
+      {
+        "attribute_name": "phs_pclptb"
+      },
+      {
+        "attribute_name": "hs_tcelu"
+      },
+      {
+        "attribute_name": "phs_tcelu"
+      },
+      {
+        "attribute_name": "hs_inter"
+      },
+      {
+        "attribute_name": "phs_inter"
+      },
+      {
+        "attribute_name": "pv_ladri"
+      },
+      {
+        "attribute_name": "pv_adobe"
+      },
+      {
+        "attribute_name": "pv_tapia"
+      },
+      {
+        "attribute_name": "pv_quin"
+      },
+      {
+        "attribute_name": "pv_mader"
+      },
+      {
+        "attribute_name": "pv_1hab"
+      },
+      {
+        "attribute_name": "ph_gasb"
+      },
+      {
+        "attribute_name": "viv_pa_op"
+      },
+      {
+        "attribute_name": "tipo"
+      },
+      {
+        "attribute_name": "cod_tipo"
+      },
+      {
+        "attribute_name": "id_ccpp"
+      },
+      {
+        "attribute_name": "dpto"
+      },
+      {
+        "attribute_name": "prov"
+      },
+      {
+        "attribute_name": "dist"
+      },
+      {
+        "attribute_name": "ccpp"
+      },
+      {
+        "attribute_name": "pob_et14"
+      },
+      {
+        "attribute_name": "pob_et14_p"
+      },
+      {
+        "attribute_name": "pob_ocup"
+      },
+      {
+        "attribute_name": "pob_ocup_p"
+      },
+      {
+        "attribute_name": "epatro"
+      },
+      {
+        "attribute_name": "epatro_p"
+      },
+      {
+        "attribute_name": "indep"
+      },
+      {
+        "attribute_name": "indep_p"
+      },
+      {
+        "attribute_name": "emple"
+      },
+      {
+        "attribute_name": "emple_p"
+      },
+      {
+        "attribute_name": "obre"
+      },
+      {
+        "attribute_name": "obre_p"
+      },
+      {
+        "attribute_name": "negfam"
+      },
+      {
+        "attribute_name": "negfam_p"
+      },
+      {
+        "attribute_name": "thog"
+      },
+      {
+        "attribute_name": "thog_p"
+      },
+      {
+        "attribute_name": "cp_etiq"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_centrospoblados_dispersos_idep/",
+    "sponsor_group": [
+      {
+        "sponsor_name": "IDSC",
+        "sponsor_url": "https://idsc.miami.edu"
+      },
+      {
+        "sponsor_name": "Library",
+        "sponsor_url": "https://www.library.miami.edu"
+      }
+    ],
+    "status": "draft",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://www.idep.gob.pe/geoportal/rest/services/DATOS_GEOESPACIALES/CENTROS_POBLADOS_DISPERSOS/FeatureServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_centrospoblados_dispersos_idep"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_centrospoblados_dispersos_idep",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:20:06",
+    "update_frequency": "As Needed",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:20:07",
+  "meta": {
+    "instanceID": "6b0c38b2-9b97-48e6-af35-c2109374139"
+  }
+}

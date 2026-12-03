@@ -8,6 +8,7 @@
   "extent": ["TBD"],
   "attributes": ["Radiance;Radiance as bidirectional reflectance distribution function (BRDF) in nanoWatts per square centimeter per steradian;VIIRS;float;nW/cm^2/sr;;0;5086"],
   "local_epsg": "EPSG:6350",
+  "service": ["API", "metadata", "download"],
   "source": "https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2015001.h09v06.002.2025093111807.h5",
   "file": ["egom_2015_viirs_vnp46a4", "VNP46A4.A2015001.h09v06.002.2025093111807.h5"],
   "extension": "h5",

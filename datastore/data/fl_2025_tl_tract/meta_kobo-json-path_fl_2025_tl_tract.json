@@ -214,14 +214,14 @@
     "download": "wget",
     "table_name": "fl_2025_tl_tract",
     "format": "shp",
-    "up": "false",
+    "up": "true",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 13:32:30",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-18 12:41:45",
+  "_submission_time": "2026-12-02 18:17:47",
   "meta": {
-    "instanceID": "f411c56b-cb53-4553-a005-86229073771"
+    "instanceID": "3078dbca-ef3c-4a72-9b32-d4547674094"
   }
 }

@@ -104,76 +104,55 @@
     "label": "name",
     "attributes_group": [
       {
-        "attribute_name": "statefp",
-        "attribute_type": "varchar"
+        "attribute_name": "statefp"
       },
       {
-        "attribute_name": "countyfp",
-        "attribute_type": "varchar"
+        "attribute_name": "countyfp"
       },
       {
-        "attribute_name": "countyns",
-        "attribute_type": "varchar"
+        "attribute_name": "countyns"
       },
       {
-        "attribute_name": "geoid",
-        "attribute_type": "varchar"
+        "attribute_name": "geoid"
       },
       {
-        "attribute_name": "name",
-        "attribute_type": "varchar"
+        "attribute_name": "name"
       },
       {
-        "attribute_name": "namelsad",
-        "attribute_type": "varchar"
+        "attribute_name": "namelsad"
       },
       {
-        "attribute_name": "lsad",
-        "attribute_type": "varchar"
+        "attribute_name": "lsad"
       },
       {
-        "attribute_name": "classfp",
-        "attribute_type": "varchar"
+        "attribute_name": "classfp"
       },
       {
-        "attribute_name": "mtfcc",
-        "attribute_type": "varchar"
+        "attribute_name": "mtfcc"
       },
       {
-        "attribute_name": "csafp",
-        "attribute_type": "varchar"
+        "attribute_name": "csafp"
       },
       {
-        "attribute_name": "cbsafp",
-        "attribute_type": "varchar"
+        "attribute_name": "cbsafp"
       },
       {
-        "attribute_name": "metdivfp",
-        "attribute_type": "varchar"
+        "attribute_name": "metdivfp"
       },
       {
-        "attribute_name": "funcstat",
-        "attribute_type": "varchar"
+        "attribute_name": "funcstat"
       },
       {
-        "attribute_name": "aland",
-        "attribute_type": "numeric",
-        "attribute_min_value": "82093.00",
-        "attribute_max_value": "377038917450.00"
+        "attribute_name": "aland"
       },
       {
-        "attribute_name": "awater",
-        "attribute_type": "numeric",
-        "attribute_min_value": "0.00",
-        "attribute_max_value": "25989695209.00"
+        "attribute_name": "awater"
       },
       {
-        "attribute_name": "intptlat",
-        "attribute_type": "varchar"
+        "attribute_name": "intptlat"
       },
       {
-        "attribute_name": "intptlon",
-        "attribute_type": "varchar"
+        "attribute_name": "intptlon"
       }
     ]
   },
@@ -206,14 +185,14 @@
     "download": "wget",
     "table_name": "us_2020_county_tl",
     "format": "shp",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-10 16:55:42",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-10 21:56:07",
+  "_submission_time": "2026-12-01 23:02:51",
   "meta": {
-    "instanceID": "d7055450-b26f-4b6d-b0a7-f9136904854"
+    "instanceID": "6a8a7253-b5f9-4915-94ac-b1848530757"
   }
 }

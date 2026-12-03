@@ -1,83 +1,6 @@
 {
-  "control_group": {
-    "id": 259
-  },
-  "dublin_core_group": {
-    "title": "2026 Florida Managed Areas",
-    "creator_group": [
-      {
-        "creator_name": "Florida Natural Areas Inventory",
-        "creator_type": "organization"
-      }
-    ],
-    "url": "https://www.fnai.org/publications/gis-data",
-    "publisher_group": [
-      {
-        "publisher_name": "University of Miami GDSC"
-      }
-    ],
-    "rights": "Public Domain",
-    "license_text": "Use of this data should be accompanied by proper citation of FNAI. Available for free download at: http://www.fnai.org/gis_data.cfm",
-    "coverage_group": [
-      {
-        "coverage_name": "Florida",
-        "coverage_identifier": "4155751",
-        "coverage_identifier_schema": "geonames",
-        "coverage_identifier_schema_uri": "https://www.geonames.org/"
-      }
-    ],
-    "resource_type": "Vector Dataset",
-    "publication_date": "2026-03-01",
-    "description": "The Florida Natural Areas Inventory is the primary source for information on Florida's conservation lands. FNAI's database includes boundaries and statistics for more than 2,900 federal, state, local, and private managed areas, all provided directly by the managing agencies. National parks, state forests, wildlife management areas, local and private preserves are examples of the managed areas included. The shapefile is called FLMA for Florida Managed Areas; updated versions are published quarterly.\n\nFLORIDA CONSERVATION LANDS (layer name FLMA): This is a polygon data layer for public (and some private) lands that the Florida Natural Areas Inventory (FNAI) has identified as having natural resource value and that are being managed at least partially for conservation purposes. The term \"Managed Area\" refers to a managed conservation land.\n",
-    "subject_group": [
-      {
-        "subject_term": "Florida"
-      },
-      {
-        "subject_term": "FNAI"
-      },
-      {
-        "subject_term": "Conservation Lands"
-      },
-      {
-        "subject_term": "FLMA"
-      }
-    ],
-    "language": "en",
-    "size_group": [
-      {
-        "size_bytes": "32295784",
-        "size_human_readable": "31M"
-      }
-    ]
-  },
-  "iso_group": {
-    "structure": "vector",
-    "geometry": "multipolygon",
-    "epsg": 3087,
-    "extent": "ENVELOPE(-87.521467,-79.879816,30.987616,24.246904)",
-    "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/fl_2026_flma/download -p /data/fl_2026_flma/etl\nchmod -R 777 /data/fl_2026_flma\ncd /data/fl_2026_flma\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/fl_2026_flma.zip 'https://www.fnai.org/shapefiles/flma_202603.zip' 2>&1\n\n# unzip to download directory if update flag is set\nif do_update == 1 then\nunzip -o download/fl_2026_flma.zip -d download && rm download/fl_2026_flma.zip 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/FloridaConservationLands.gdb -lco PRECISION=NO -nlt multipolygon -nln fl_2026_flma\necho success: FloridaConservationLands.gdb loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE fl_2026_flma\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE fl_2026_flma DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'fl_2026_flma',\n  'geom_local', 2236, 'multipolygon', 2\n);\nUPDATE fl_2026_flma\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),2236)));\nCREATE INDEX fl_2026_flma_geom_local_idx\n  ON fl_2026_flma\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
-    "processor": "GDSC automation (see Process Step)",
-    "point_of_contact_group": [
-      {
-        "contact_name": "Timothy B. Norris",
-        "contact_last_name": "Norris",
-        "contact_first_name": "Timothy",
-        "contact_email": "tnorris@miami.edu",
-        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
-        "contact_identifier_schema": "orcid",
-        "contact_identifier_schema_uri": "https://orcid.org/",
-        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
-        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
-        "contact_affiliation_schema": "ror",
-        "contact_affiliation_schema_uri": "https://ror.org/"
-      }
-    ],
-    "data_level": "derived"
-  },
+  "_submission_time": "2026-12-02 16:41:43",
   "cartography_group": {
-    "label": "ma_id",
     "attributes_group": [
       {
         "attribute_name": "ma_id",
@@ -249,13 +172,15 @@
         "attribute_min_value": "452.107050805379",
         "attribute_max_value": "6243578594.77885"
       }
-    ]
+    ],
+    "label": "ma_id"
   },
   "collection_group": {
-    "collections": "climate-and-equity-mapping-program miami-affordability-project",
+    "analytic_epsg": "2236",
     "analytic_function": "gdsc_get_attributes gdsc_nearest_neighbor",
-    "analytic_epsg": 2236,
+    "collections": "climate-and-equity-mapping-program miami-affordability-project",
     "derivative_url": "/data/fl_2026_flma/",
+    "disclaimer": "Use of this data should be accompanied by proper citation of FNAI. Available for free download at: http://www.fnai.org/gis_data.cfm",
     "sponsor_group": [
       {
         "sponsor_name": "IDSC",
@@ -266,30 +191,105 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "status": "draft",
-    "disclaimer": "Use of this data should be accompanied by proper citation of FNAI. Available for free download at: http://www.fnai.org/gis_data.cfm"
+    "status": "draft"
   },
-  "etl_group": {
-    "source": "https://www.fnai.org/shapefiles/flma_202603.zip",
-    "file_name_group": [
+  "control_group": {
+    "id": "259"
+  },
+  "dublin_core_group": {
+    "coverage_group": [
       {
-        "file_name_value": "fl_2026_flma",
-        "file_inside_archive": "FloridaConservationLands"
+        "coverage_identifier": "4155751",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/",
+        "coverage_name": "Florida"
       }
     ],
-    "extension": "zip",
-    "download": "wget",
-    "table_name": "fl_2026_flma",
-    "format": "gdb",
-    "etl_parameters": "-lco PRECISION=NO",
-    "up": "true",
-    "podid": "gaia-db",
-    "last_updated": "2026-10-05 22:59:22",
-    "update_frequency": "4 months",
-    "checksum": "TBD"
+    "creator_group": [
+      {
+        "creator_name": "Florida Natural Areas Inventory",
+        "creator_type": "organization"
+      }
+    ],
+    "description": "The Florida Natural Areas Inventory is the primary source for information on Florida's conservation lands. FNAI's database includes boundaries and statistics for more than 2,900 federal, state, local, and private managed areas, all provided directly by the managing agencies. National parks, state forests, wildlife management areas, local and private preserves are examples of the managed areas included. The shapefile is called FLMA for Florida Managed Areas; updated versions are published quarterly.\n  \n  FLORIDA CONSERVATION LANDS (layer name FLMA): This is a polygon data layer for public (and some private) lands that the Florida Natural Areas Inventory (FNAI) has identified as having natural resource value and that are being managed at least partially for conservation purposes. The term \"Managed Area\" refers to a managed conservation land.\n  ",
+    "language": "en",
+    "license_text": "Use of this data should be accompanied by proper citation of FNAI. Available for free download at: http://www.fnai.org/gis_data.cfm",
+    "publication_date": "2026-03-01",
+    "publisher_group": [
+      {
+        "publisher_name": "University of Miami GDSC"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "rights": "Public Domain",
+    "size_group": [
+      {
+        "size_bytes": "32295784",
+        "size_human_readable": "31M"
+      }
+    ],
+    "subject_group": [
+      {
+        "subject_term": "Florida"
+      },
+      {
+        "subject_term": "FNAI"
+      },
+      {
+        "subject_term": "Conservation Lands"
+      },
+      {
+        "subject_term": "FLMA"
+      }
+    ],
+    "title": "2026 Florida Managed Areas",
+    "url": "https://www.fnai.org/publications/gis-data"
   },
-  "_submission_time": "2026-10-09 23:52:43",
+  "etl_group": {
+    "checksum": "TBD",
+    "download": "wget",
+    "etl_parameters": "-lco PRECISION=NO",
+    "extension": "zip",
+    "file_name_group": [
+      {
+        "file_inside_archive": "FloridaConservationLands",
+        "file_name_value": "fl_2026_flma"
+      }
+    ],
+    "format": "gdb",
+    "last_updated": "2026-10-05 22:59:22",
+    "podid": "gaia-db",
+    "source": "https://www.fnai.org/shapefiles/flma_202603.zip",
+    "table_name": "fl_2026_flma",
+    "up": "true",
+    "update_frequency": "4 months"
+  },
+  "iso_group": {
+    "data_level": "derived",
+    "epsg": "3087",
+    "extent": "ENVELOPE(-87.521467,-79.879816,30.987616,24.246904)",
+    "geometry": "multipolygon",
+    "lineage": "TBD",
+    "point_of_contact_group": [
+      {
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/",
+        "contact_email": "tnorris@miami.edu",
+        "contact_first_name": "Timothy",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_last_name": "Norris",
+        "contact_name": "Timothy B. Norris"
+      }
+    ],
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/fl_2026_flma/download -p /data/fl_2026_flma/etl\nchmod -R 777 /data/fl_2026_flma\ncd /data/fl_2026_flma\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/fl_2026_flma.zip 'https://www.fnai.org/shapefiles/flma_202603.zip' 2>&1\n\n# unzip to download directory if update flag is set\nif do_update == 1 then\nunzip -o download/fl_2026_flma.zip -d download && rm download/fl_2026_flma.zip 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/FloridaConservationLands.gdb -lco PRECISION=NO -nlt multipolygon -nln fl_2026_flma\necho success: FloridaConservationLands.gdb loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE fl_2026_flma\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE fl_2026_flma DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'fl_2026_flma',\n  'geom_local', 2236, 'multipolygon', 2\n);\nUPDATE fl_2026_flma\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),2236)));\nCREATE INDEX fl_2026_flma_geom_local_idx\n  ON fl_2026_flma\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
+    "processor": "GDSC automation (see Process Step)",
+    "structure": "vector"
+  },
   "meta": {
-    "instanceID": "345d7fff-f557-49a3-8094-42468044885"
+    "instanceID": "c862892f-38dc-497e-9753-94188353537"
   }
 }

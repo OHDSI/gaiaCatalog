@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/jIL9msH9OI208GCb/ArcGIS/rest/services/HOLC_Neighborhood_Redlining/FeatureServer/0/query?where=city=%27Miami%27&outFields=*&outSR=4326&f=json
 # Destination postGIS table: mdc_holc_redlining
 #
-# Created by etl() on 2026-10-17 21:22:28
+# Created by etl() on 2026-12-01 22:58:14
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -53,6 +53,7 @@ if [[ $do_update = 1 ]]; then
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi
   done
+  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_holc_redlining.geojson 2>&1
   # record download datestamp
   echo $(date '+%F %T') > datestamp
 fi

@@ -1,0 +1,278 @@
+{
+  "control_group": {
+    "id": 162
+  },
+  "dublin_core_group": {
+    "title": "Centros Poblados Huayhuash (INEI)",
+    "creator_group": [
+      {
+        "creator_name": "INEI"
+      }
+    ],
+    "url": "https://arcgis4.inei.gob.pe:6443/arcgis/rest/services/VISOR_DE_MAPAS/VISOR_DE_INDICADOR_GEOESPACIAL_A/MapServer/0",
+    "publisher_group": [
+      {
+        "publisher_name": "INEI"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Per\u00fa",
+        "coverage_identifier": "3932488",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "description": "Centros Poblados de Huayuhash",
+    "provenance": "INEI",
+    "subject_group": [
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": " Centros poblados"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "19",
+        "size_human_readable": "19"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "point",
+    "epsg": 4326,
+    "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_centrospoblados_inei/download -p /data/hh_centrospoblados_inei/etl\nchmod -R 777 /data/hh_centrospoblados_inei\ncd /data/hh_centrospoblados_inei\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\ncurl -k -o download/hh_centrospoblados_inei.json 'https://maps.inei.gob.pe/T10Limites/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=T10Limites:ig_cpoblado&OUTPUTFORMAT=application/json&bbox=-77.33,-10.7,-76.55,-9.8,EPSG:4326' 2>&1\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_centrospoblados_inei.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_centrospoblados_inei.json -nlt point -nln hh_centrospoblados_inei\necho success: hh_centrospoblados_inei.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_centrospoblados_inei\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_centrospoblados_inei DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_centrospoblados_inei',\n  'geom_local', 5387, 'point', 2\n);\nUPDATE hh_centrospoblados_inei\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,5387)));\nCREATE INDEX hh_centrospoblados_inei_geom_local_idx\n  ON hh_centrospoblados_inei\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_centrospoblados_inei/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_centrospoblados_inei.shp PG:\"<postgres connection>\" hh_centrospoblados_inei\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_inei.shp.tar.gz\ntar -czf derived/hh_centrospoblados_inei.shp.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.shp hh_centrospoblados_inei.prj hh_centrospoblados_inei.shx hh_centrospoblados_inei.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_centrospoblados_inei.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_centrospoblados_inei.gpkg PG:\"<postgres connection>\" -select \"objectid,shape,ubigeo,codccpp,latitud,longitud,altitud,poblacion,idccpp,nombccpp,area,nombdep,nombprov,nombdist,totalviv,codvraem,nomdist,nomprov,nomdep,ceco_1001,ceco_1002,ceco_1301,viv_1002,viv_1004,viv_1012,viv_1018,viv_1302,viv_1304,geom\" hh_centrospoblados_inei\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_inei.gpkg.tar.gz\ntar -czf derived/hh_centrospoblados_inei.gpkg.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_centrospoblados_inei.json\nogr2ogr -f GeoJSON -overwrite derived/hh_centrospoblados_inei.json PG:\"<postgres connection>\" -select \"objectid,shape,ubigeo,codccpp,latitud,longitud,altitud,poblacion,idccpp,nombccpp,area,nombdep,nombprov,nombdist,totalviv,codvraem,nomdist,nomprov,nomdep,ceco_1001,ceco_1002,ceco_1301,viv_1002,viv_1004,viv_1012,viv_1018,viv_1302,viv_1304,geom\" hh_centrospoblados_inei\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_inei.geojson.tar.gz\ntar -czf derived/hh_centrospoblados_inei.geojson.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.json\n\n# Move into correct directory\ncd /data/hh_centrospoblados_inei/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      [
+        {
+          "contact_name": "Timothy B. Norris",
+          "contact_last_name": "Norris",
+          "contact_first_name": "Timothy",
+          "contact_email": "tnorris@miami.edu",
+          "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+          "contact_identifier_schema": "orcid",
+          "contact_identifier_schema_uri": "https://orcid.org/",
+          "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+          "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+          "contact_affiliation_schema": "ror",
+          "contact_affiliation_schema_uri": "https://ror.org/"
+        }
+      ]
+    ]
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "objectid"
+      },
+      {
+        "value_field": "shape"
+      },
+      {
+        "value_field": "ubigeo"
+      },
+      {
+        "value_field": "codccpp"
+      },
+      {
+        "value_field": "latitud"
+      },
+      {
+        "value_field": "longitud"
+      },
+      {
+        "value_field": "altitud"
+      },
+      {
+        "value_field": "poblacion"
+      },
+      {
+        "value_field": "idccpp"
+      },
+      {
+        "value_field": "nombccpp"
+      },
+      {
+        "value_field": "area"
+      },
+      {
+        "value_field": "nombdep"
+      },
+      {
+        "value_field": "nombprov"
+      },
+      {
+        "value_field": "nombdist"
+      },
+      {
+        "value_field": "totalviv"
+      },
+      {
+        "value_field": "codvraem"
+      },
+      {
+        "value_field": "nomdist"
+      },
+      {
+        "value_field": "nomprov"
+      },
+      {
+        "value_field": "nomdep"
+      },
+      {
+        "value_field": "ceco_1001"
+      },
+      {
+        "value_field": "ceco_1002"
+      },
+      {
+        "value_field": "ceco_1301"
+      },
+      {
+        "value_field": "viv_1002"
+      },
+      {
+        "value_field": "viv_1004"
+      },
+      {
+        "value_field": "viv_1012"
+      },
+      {
+        "value_field": "viv_1018"
+      },
+      {
+        "value_field": "viv_1302"
+      },
+      {
+        "value_field": "viv_1304"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "objectid"
+      },
+      {
+        "attribute_name": "shape"
+      },
+      {
+        "attribute_name": "ubigeo"
+      },
+      {
+        "attribute_name": "codccpp"
+      },
+      {
+        "attribute_name": "latitud"
+      },
+      {
+        "attribute_name": "longitud"
+      },
+      {
+        "attribute_name": "altitud"
+      },
+      {
+        "attribute_name": "poblacion"
+      },
+      {
+        "attribute_name": "idccpp"
+      },
+      {
+        "attribute_name": "nombccpp"
+      },
+      {
+        "attribute_name": "area"
+      },
+      {
+        "attribute_name": "nombdep"
+      },
+      {
+        "attribute_name": "nombprov"
+      },
+      {
+        "attribute_name": "nombdist"
+      },
+      {
+        "attribute_name": "totalviv"
+      },
+      {
+        "attribute_name": "codvraem"
+      },
+      {
+        "attribute_name": "nomdist"
+      },
+      {
+        "attribute_name": "nomprov"
+      },
+      {
+        "attribute_name": "nomdep"
+      },
+      {
+        "attribute_name": "ceco_1001"
+      },
+      {
+        "attribute_name": "ceco_1002"
+      },
+      {
+        "attribute_name": "ceco_1301"
+      },
+      {
+        "attribute_name": "viv_1002"
+      },
+      {
+        "attribute_name": "viv_1004"
+      },
+      {
+        "attribute_name": "viv_1012"
+      },
+      {
+        "attribute_name": "viv_1018"
+      },
+      {
+        "attribute_name": "viv_1302"
+      },
+      {
+        "attribute_name": "viv_1304"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_centrospoblados_inei/",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://maps.inei.gob.pe/T10Limites/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=T10Limites:ig_cpoblado&OUTPUTFORMAT=application/json&bbox=-77.33,-10.7,-76.55,-9.8,EPSG:4326",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_centrospoblados_inei"
+      }
+    ],
+    "extension": "json",
+    "download": "curl",
+    "table_name": "hh_centrospoblados_inei",
+    "format": "json",
+    "etl_parameters": "-k",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:18:48",
+    "update_frequency": "As Needed",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:18:49",
+  "meta": {
+    "instanceID": "203ff9a4-227b-4689-a27f-21841537148"
+  }
+}

@@ -6,7 +6,7 @@
 # Data source: https://api.census.gov/data/2021/acs/acs5/
 # Destination postGIS table: mdc_2021_acs_5yr_tract_dvmt
 #
-# Created by etl() on 2026-10-17 21:01:07
+# Created by etl() on 2026-12-01 22:46:39
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

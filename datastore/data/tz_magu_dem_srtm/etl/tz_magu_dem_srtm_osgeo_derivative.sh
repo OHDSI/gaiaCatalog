@@ -6,7 +6,7 @@
 # Data source: https://step.esa.int/auxdata/dem/SRTMGL1/
 # Destination postGIS table: tz_magu_dem_srtm
 #
-# Created by etl() on 2026-10-09 22:53:19
+# Created by etl() on 2026-12-01 22:59:11
 # Do not edit directly
 
 # Move into corrrect directory and create derivative directory in data package on osgeo

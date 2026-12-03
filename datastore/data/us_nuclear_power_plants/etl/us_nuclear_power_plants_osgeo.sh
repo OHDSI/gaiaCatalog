@@ -6,7 +6,7 @@
 # Data source: https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/ElectricPowerPlants/FeatureServer/6/query?where=1%3D1&outFields=*&outSR=4326&f=json
 # Destination postGIS table: us_nuclear_power_plants
 #
-# Created by etl() on 2026-10-17 21:28:49
+# Created by etl() on 2026-12-01 23:03:55
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -53,6 +53,7 @@ if [[ $do_update = 1 ]]; then
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi
   done
+  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/us_nuclear_power_plants.json 2>&1
   # record download datestamp
   echo $(date '+%F %T') > datestamp
 fi

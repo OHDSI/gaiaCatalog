@@ -128,7 +128,8 @@
       }
     ],
     "status": "published",
-    "rights_statement": "This data is open to the public and browse images are freely available without\nrestriction."
+    "rights_statement": "This data is open to the public and browse images are freely available without\nrestriction.",
+    "service_definition": "\u00a0"
   },
   "etl_group": {
     "source": "https://step.esa.int/auxdata/dem/SRTMGL1/",
@@ -148,8 +149,8 @@
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:53:17",
+  "_submission_time": "2026-12-01 22:59:09",
   "meta": {
-    "instanceID": "2be85cfb-266d-4f84-a9ca-0101823670"
+    "instanceID": "e4abcd76-a980-42b4-b4b5-d1120223360"
   }
 }

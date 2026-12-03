@@ -31,10 +31,10 @@
   "gdsc:sponsor": ["IDSC;https://idsc.miami.edu", "Library;https://www.library.miami.edu"],
   "dcat:downloadURL": "https://github.com/tibbben/copernicus_aggregate.git",
   "gdsc:tablename": "hh_dem_copernicus",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-17T22:45:04Z",
   "dct:accrualPeriodicity": "As Needed",
-  "gdsc:version": "2026-10-17T22:45:05Z",
+  "gdsc:version": "2026-12-01T22:20:58Z",
   "spdx:checksum": "TBD"
 }

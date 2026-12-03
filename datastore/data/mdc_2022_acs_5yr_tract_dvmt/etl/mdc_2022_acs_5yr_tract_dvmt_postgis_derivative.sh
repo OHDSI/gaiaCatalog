@@ -6,7 +6,7 @@
 # Data source: https://api.census.gov/data/2022/acs/acs5/
 # Destination postGIS table: mdc_2022_acs_5yr_tract_dvmt
 #
-# Created by etl() on 2026-10-17 21:00:30
+# Created by etl() on 2026-12-01 22:47:47
 # Do not edit directly
 
 # Move into correct directory

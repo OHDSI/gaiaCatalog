@@ -166,8 +166,8 @@
         "attribute_description": "Census land area",
         "attribute_source": "U.S Census Bureau",
         "attribute_type": "numeric",
-        "attribute_min_value": "0.00",
-        "attribute_max_value": "2409568075.00"
+        "attribute_min_value": "0",
+        "attribute_max_value": "2409568075"
       },
       {
         "attribute_name": "awaterWater tract (2010 and continuing)",
@@ -216,14 +216,14 @@
     "download": "wget",
     "table_name": "fl_2024_tl_tract",
     "format": "shp",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-11 18:06:26",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 15:40:10",
+  "_submission_time": "2026-12-01 22:54:07",
   "meta": {
-    "instanceID": "343be310-0263-4e07-b328-e8653690180"
+    "instanceID": "101cc68a-4d20-4f50-95da-e379924203"
   }
 }

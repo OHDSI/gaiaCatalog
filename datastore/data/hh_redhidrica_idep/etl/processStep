@@ -1,0 +1,81 @@
+#########
+# GDSC ETL is performed in two steps: shell script to ETL data into postgres
+# and then additional transformations with SQL in postGIS (if needed).
+####
+
+#########
+# Step 1 - bash script (pseudo code)
+####
+
+# create directory structure and move into it
+mkdir -p /data/hh_redhidrica_idep/download -p /data/hh_redhidrica_idep/etl
+chmod -R 777 /data/hh_redhidrica_idep
+cd /data/hh_redhidrica_idep
+
+# set update flag based on last update and update frequency
+do_update=0 if date() < last_update + update_frequency else do_update = 1
+
+# download if update flag is set:
+if do_update == 1 then
+ogr2ogr -nln hh_redhidrica_idep download/hh_redhidrica_idep.json 'https://www.idep.gob.pe/geoportal/rest/services/SERVICIOS_IGN/HIDROGRAFIA_100K/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'
+
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_redhidrica_idep.json 2>&1
+
+# load into postGIS with:
+ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/hh_redhidrica_idep.json -nlt multilinestring -nln hh_redhidrica_idep
+echo success: hh_redhidrica_idep.json loaded with ogr2ogr
+
+
+#########
+# Step 2 - SQL script (pseudo code):
+####
+
+# remove duplicate points and make geometries valid:
+UPDATE hh_redhidrica_idep
+  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));
+
+# add local geometry column and reproject existing geometries into local EPSG:
+ALTER TABLE hh_redhidrica_idep DROP COLUMN IF EXISTS geom_local CASCADE;
+SELECT AddGeometryColumn (
+  'hh_redhidrica_idep',
+  'geom_local', 5387, 'multilinestring', 2
+);
+UPDATE hh_redhidrica_idep
+  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));
+CREATE INDEX hh_redhidrica_idep_geom_local_idx
+  ON hh_redhidrica_idep
+  USING GIST (geom_local);
+NOTIFY pgrst, 'reload schema';
+# Move into corrrect directory and create derivative directory in data package on osgeo
+cd /data/hh_redhidrica_idep/
+mkdir -p derived
+
+# Create shapefile of table in derivate directory on osgeo 
+ogr2ogr -f "ESRI Shapefile" -overwrite derived/hh_redhidrica_idep.shp PG:"<postgres connection>" hh_redhidrica_idep
+
+# Create downloadable tarfile of shp in derivative directory on osgeo
+rm -f derived/hh_redhidrica_idep.shp.tar.gz
+tar -czf derived/hh_redhidrica_idep.shp.tar.gz meta_dcat_hh_redhidrica_idep.json -C derived hh_redhidrica_idep.shp hh_redhidrica_idep.prj hh_redhidrica_idep.shx hh_redhidrica_idep.dbf
+
+# Create gpkg of table in derivate directory on osgeo 
+rm -f derived/hh_redhidrica_idep.gpkg
+ogr2ogr -f GPKG -overwrite derived/hh_redhidrica_idep.gpkg PG:"<postgres connection>" -select "longitud,objectid,rasgo_prin,rasgo_secu,nombre,cuenca,caract,obs,provincia,dpto,distrito,cod_facc,cod_ign,geom" hh_redhidrica_idep
+
+# Create downloadable tarfile of gpkg in derivative directory on osgeo
+rm -f derived/hh_redhidrica_idep.gpkg.tar.gz
+tar -czf derived/hh_redhidrica_idep.gpkg.tar.gz meta_dcat_hh_redhidrica_idep.json -C derived hh_redhidrica_idep.gpkg
+
+# Create geojson of table in derivate directory on osgeo 
+rm -f derived/hh_redhidrica_idep.json
+ogr2ogr -f GeoJSON -overwrite derived/hh_redhidrica_idep.json PG:"<postgres connection>" -select "longitud,objectid,rasgo_prin,rasgo_secu,nombre,cuenca,caract,obs,provincia,dpto,distrito,cod_facc,cod_ign,geom" hh_redhidrica_idep
+
+# Create downloadable tarfile of geojson in derivative directory on osgeo
+rm -f derived/hh_redhidrica_idep.geojson.tar.gz
+tar -czf derived/hh_redhidrica_idep.geojson.tar.gz meta_dcat_hh_redhidrica_idep.json -C derived hh_redhidrica_idep.json
+
+# Move into correct directory
+cd /data/hh_redhidrica_idep/
+
+

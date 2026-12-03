@@ -130,10 +130,8 @@
         "attribute_name": "ogc_fid",
         "attribute_description": "object ID",
         "attribute_source": "internal",
-        "attribute_type": "int4",
-        "attribute_unit": "id",
-        "attribute_min_value": "1",
-        "attribute_max_value": "33791"
+        "attribute_type": "varchar",
+        "attribute_unit": "id"
       },
       {
         "attribute_name": "geoid20",
@@ -167,19 +165,19 @@
         "attribute_name": "aland20",
         "attribute_description": "Area of land in square feet",
         "attribute_source": "Census",
-        "attribute_type": "numeric",
+        "attribute_type": "int",
         "attribute_unit": "Square Feet",
-        "attribute_min_value": "3551.00",
-        "attribute_max_value": "35426845132.00"
+        "attribute_min_value": "3551",
+        "attribute_max_value": "35426845132"
       },
       {
         "attribute_name": "awater20",
         "attribute_description": "Area of water in square feet",
         "attribute_source": "Census",
-        "attribute_type": "numeric",
+        "attribute_type": "int",
         "attribute_unit": "Square Feet",
-        "attribute_min_value": "0.00",
-        "attribute_max_value": "3695341658.00"
+        "attribute_min_value": "0",
+        "attribute_max_value": "3695341658"
       },
       {
         "attribute_name": "funcstat20",
@@ -192,15 +190,19 @@
         "attribute_name": "intptlat20",
         "attribute_description": "NAD83 Latitude",
         "attribute_source": "Census",
-        "attribute_type": "varchar",
-        "attribute_unit": "Degrees Latitude"
+        "attribute_type": "float",
+        "attribute_unit": "Degrees Latitude",
+        "attribute_min_value": "13",
+        "attribute_max_value": "-14"
       },
       {
         "attribute_name": "intptlon20",
         "attribute_description": "NAD83 Longitude",
         "attribute_source": "Census",
-        "attribute_type": "varchar",
-        "attribute_unit": "Degrees Longitude"
+        "attribute_type": "float",
+        "attribute_unit": "Degrees Longitude",
+        "attribute_min_value": "145",
+        "attribute_max_value": "-177"
       }
     ]
   },
@@ -233,14 +235,14 @@
     "download": "wget",
     "table_name": "us_2020_zcta",
     "format": "shp",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-05 22:27:02",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-10 21:56:04",
+  "_submission_time": "2026-12-01 23:02:53",
   "meta": {
-    "instanceID": "449f2dab-812c-4a7e-8c04-27834420681"
+    "instanceID": "b2a9648e-ffc7-4f6a-9b83-55168082125"
   }
 }

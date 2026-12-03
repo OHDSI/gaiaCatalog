@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "raster",
+  "bands": ["30-meter percent tree cover"],
+  "pixel_size": 30.0,
+  "pixel_dimension": "meters",
+  "epsg": "EPSG:5070",
+  "extent": "ENVELOPE(-127.977218,-65.254445,48.270784,22.768624)",
+  "attributes": ["tcc;Percent Tree Canopy Cover;derived from LandSat;int8;percent;0;0;254"],
+  "local_epsg": "EPSG:5070",
+  "source": "https://data.fs.usda.gov/geodata/rastergateway/treecanopycover/docs/v2023-5/nlcd_tcc_CONUS_2021_v2023-5_wgs84.zip",
+  "file": ["us_2021_nlcd_tcc_v2023_5", "nlcd_tcc_conus_wgs84_v2023-5_20210101_20211231"],
+  "extension": "zip",
+  "download": "wget",
+  "table": "us_2021_nlcd_tcc_v2023_5",
+  "format": "tif",
+  "etl_parameters": "-t 256x256",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T21:23:58Z",
+  "update_frequency": "Never",
+  "checksum": "TBD"
+}

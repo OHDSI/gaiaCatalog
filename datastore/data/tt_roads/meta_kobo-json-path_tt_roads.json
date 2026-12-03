@@ -60,7 +60,7 @@
     "structure": "vector",
     "geometry": "multilinestring",
     "epsg": 4326,
-    "extent": "ENVELOPE(-61.861942,-60.5329641,11.3246857,10.074078)",
+    "extent": "TBD",
     "lineage": "TBD",
     "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/tt_roads/download -p /data/tt_roads/etl\nchmod -R 777 /data/tt_roads\ncd /data/tt_roads\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\ncurl -o download/tt_roads.osm 'https://overpass-api.de/api/interpreter?data=way%5B%22highway%22~%22secondary|primary%22%5D(area:3600555717);(._;>;);out;' 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/tt_roads.osm\necho success: tt_roads.osm loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# Select proper geometry into the named table\npsql -d gaiacore -U postgres -p 5432 -h gaia-db -c \"\nSELECT * INTO tt_roads FROM lines;\nDROP TABLE IF EXISTS lines;\nDROP TABLE IF EXISTS multilinestrings;\nDROP TABLE IF EXISTS multipolygons;\nDROP TABLE IF EXISTS other_relations;\nDROP TABLE IF EXISTS points;\"\n\n# remove duplicate points and make geometries valid:\nUPDATE tt_roads\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE tt_roads DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'tt_roads',\n  'geom_local', 8035, 'multilinestring', 2\n);\nUPDATE tt_roads\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),8035)));\nCREATE INDEX tt_roads_geom_local_idx\n  ON tt_roads\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
     "processor": "GDSC automation (see Process Step)",
@@ -101,30 +101,28 @@
       },
       {
         "attribute_name": "waterway",
-        "attribute_type": "varchar"
+        "attribute_type": "boolean"
       },
       {
         "attribute_name": "aerialway",
-        "attribute_type": "varchar"
+        "attribute_type": "boolean"
       },
       {
         "attribute_name": "barrier",
-        "attribute_type": "varchar"
+        "attribute_type": "boolean"
       },
       {
         "attribute_name": "man_made",
-        "attribute_type": "varchar"
+        "attribute_type": "boolean"
       },
       {
         "attribute_name": "railway",
-        "attribute_type": "varchar"
+        "attribute_type": "boolean"
       },
       {
         "attribute_name": "z_order",
         "attribute_description": "Drawing order",
-        "attribute_type": "int4",
-        "attribute_min_value": "-14",
-        "attribute_max_value": "27"
+        "attribute_type": "int4"
       },
       {
         "attribute_name": "other_tags",
@@ -149,7 +147,8 @@
       }
     ],
     "status": "published",
-    "disclaimer": "The Database is licensed by the Licensor \u201cas is\u201d and without any warranty of any kind, either express, implied, or arising by statute, custom, course of dealing, or trade usage. Licensor specifically disclaims any and all implied warranties or conditions of title, non-infringement, accuracy or completeness, the presence or absence of errors, fitness for a particular purpose, merchantability, or otherwise. Some jurisdictions do not allow the exclusion of implied warranties, so this exclusion may not apply to You.\n\nSubject to any liability that may not be excluded or limited by law, the Licensor is not liable for, and expressly excludes, all liability for loss or damage however and whenever caused to anyone by any use under this License, whether by You or by anyone else, and whether caused by any fault on the part of the Licensor or not. This exclusion of liability includes, but is not limited to, any special, incidental, consequential, punitive, or exemplary damages such as loss of revenue, data, anticipated profits, and lost business. This exclusion applies even if the Licensor has been advised of the possibility of such damages. \n\nIf liability may not be excluded by law, it is limited to actual and direct financial loss to the extent it is caused by proved negligence on the part of the Licensor."
+    "disclaimer": "The Database is licensed by the Licensor \u201cas is\u201d and without any warranty of any kind, either express, implied, or arising by statute, custom, course of dealing, or trade usage. Licensor specifically disclaims any and all implied warranties or conditions of title, non-infringement, accuracy or completeness, the presence or absence of errors, fitness for a particular purpose, merchantability, or otherwise. Some jurisdictions do not allow the exclusion of implied warranties, so this exclusion may not apply to You.\n\nSubject to any liability that may not be excluded or limited by law, the Licensor is not liable for, and expressly excludes, all liability for loss or damage however and whenever caused to anyone by any use under this License, whether by You or by anyone else, and whether caused by any fault on the part of the Licensor or not. This exclusion of liability includes, but is not limited to, any special, incidental, consequential, punitive, or exemplary damages such as loss of revenue, data, anticipated profits, and lost business. This exclusion applies even if the Licensor has been advised of the possibility of such damages. \n\nIf liability may not be excluded by law, it is limited to actual and direct financial loss to the extent it is caused by proved negligence on the part of the Licensor.",
+    "service_definition": "api"
   },
   "etl_group": {
     "source": "https://overpass-api.de/api/interpreter?data=way%5B%22highway%22~%22secondary|primary%22%5D(area:3600555717);(._;>;);out;",
@@ -163,14 +162,14 @@
     "table_name": "tt_roads",
     "format": "osm",
     "etl_parameters": "lines",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-02-12 11:05:22",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:53:02",
+  "_submission_time": "2026-12-01 22:58:54",
   "meta": {
-    "instanceID": "5be21015-b316-4847-9a63-27105101659"
+    "instanceID": "0023fa2f-8086-4e4a-a568-9131216515"
   }
 }

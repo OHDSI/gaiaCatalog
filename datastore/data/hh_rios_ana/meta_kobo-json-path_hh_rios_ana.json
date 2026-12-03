@@ -183,7 +183,8 @@
   "collection_group": {
     "collections": "hh-conservacion",
     "analytic_epsg": 5387,
-    "derivative_url": "/data/hh_rios_ana/"
+    "derivative_url": "/data/hh_rios_ana/",
+    "service_definition": "\u00a0"
   },
   "etl_group": {
     "source": "https://geosnirh.ana.gob.pe/server/rest/services/P%C3%BAblico/Rios/MapServer/37/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
@@ -196,14 +197,14 @@
     "download": "esri_recursive_ogr",
     "table_name": "hh_rios_ana",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:42:39",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 23:02:59",
+  "_submission_time": "2026-12-01 22:21:07",
   "meta": {
-    "instanceID": "d6232d2d-f1cf-48f2-9d7b-a7343586870"
+    "instanceID": "4d8d12fb-7aac-41a9-a142-33320612412"
   }
 }

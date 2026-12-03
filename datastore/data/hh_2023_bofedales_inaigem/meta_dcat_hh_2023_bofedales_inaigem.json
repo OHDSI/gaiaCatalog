@@ -20,7 +20,7 @@
   "prov:wasGeneratedBy": "GDSC automation (see Process Step)",
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
   "gdsc:value": ["objectid", "fid_invent", "desc_cober", "zona_utm", "macrozona", "vertiente", "ubig_dep", "nomb_dep", "ubig_prov", "nomb_prov", "ubig_dist", "nomb_dist", "nomb_capdi", "cod_uh", "nomb_uh", "area_ha"],
-  "gdsc:attributes": ["objectid;;;int4;;;198354;268371", "fid_invent;;;int4;;;196429;368105", "desc_cober;;;varchar;;;;", "zona_utm;;;int4;;;18;18", "macrozona;;;varchar;;;;", "vertiente;;;varchar;;;;", "ubig_dep;;;varchar;;;;", "nomb_dep;;;varchar;;;;", "ubig_prov;;;varchar;;;;", "nomb_prov;;;varchar;;;;", "ubig_dist;;;varchar;;;;", "nomb_dist;;;varchar;;;;", "nomb_capdi;;;varchar;;;;", "cod_uh;;;varchar;;;;", "nomb_uh;;;varchar;;;;", "area_ha;;;float8;;;0.0900048797049;804.362001252"],
+  "gdsc:attributes": ["objectid", "fid_invent", "desc_cober", "zona_utm", "macrozona", "vertiente", "ubig_dep", "nomb_dep", "ubig_prov", "nomb_prov", "ubig_dist", "nomb_dist", "nomb_capdi", "cod_uh", "nomb_uh", "area_ha"],
   "gdsc:collections": ["hh-conservacion"],
   "gdsc:analyticConformsTo": "EPSG:5387",
   "gdsc:derived": ["shp", "geojson", "gpkg"],
@@ -28,10 +28,10 @@
   "gdsc:sponsor": ["IDSC;https://idsc.miami.edu", "Library;https://www.library.miami.edu"],
   "dcat:downloadURL": "https://datacochageoespacial.inaigem.gob.pe/geoserver/inventario_bofedales/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=inventario_bofedales%3Ainventario_bofedales_2023&outputFormat=application/json&bbox=-77.33,-10.7,-76.55,-9.8,EPSG:4326",
   "gdsc:tablename": "hh_2023_bofedales_inaigem",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-17T22:41:16Z",
   "dct:accrualPeriodicity": "As Needed",
-  "gdsc:version": "2026-10-17T22:41:41Z",
+  "gdsc:version": "2026-12-01T22:20:50Z",
   "spdx:checksum": "TBD"
 }

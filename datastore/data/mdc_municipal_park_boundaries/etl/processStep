@@ -19,6 +19,10 @@ do_update=0 if date() < last_update + update_frequency else do_update = 1
 if do_update == 1 then
 wget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_municipal_park_boundaries.geojson 'https://opendata.arcgis.com/api/v3/datasets/16fe02a1defa45b28bf14a29fb5f0428_0/downloads/data?format=geojson&spatialRefId=4326&where=1%3D1' 2>&1
 
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_municipal_park_boundaries.geojson 2>&1
+
 # load into postGIS with:
 ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/mdc_municipal_park_boundaries.geojson -nlt multipolygon -nln mdc_municipal_park_boundaries
 echo success: mdc_municipal_park_boundaries.geojson loaded with ogr2ogr

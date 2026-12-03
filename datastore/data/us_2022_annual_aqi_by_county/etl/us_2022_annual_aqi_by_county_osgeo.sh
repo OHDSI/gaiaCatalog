@@ -6,7 +6,7 @@
 # Data source: https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2022.zip
 # Destination postGIS table: us_2022_annual_aqi_by_county
 #
-# Created by etl() on 2026-10-09 22:53:58
+# Created by etl() on 2026-12-01 23:03:42
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -48,7 +48,7 @@ if [[ $do_update = 1 ]]; then
   # fail after 3 attempts
   attempts=0
   until (
-    curl -o download/us_2022_annual_aqi_by_county.zip 'https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2022.zip' 2>&1
+    OPENSSL_CONF=/openssl/openssl.conf curl -o download/us_2022_annual_aqi_by_county.zip 'https://aqs.epa.gov/aqsweb/airdata/annual_aqi_by_county_2022.zip' 2>&1
   ); do
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi

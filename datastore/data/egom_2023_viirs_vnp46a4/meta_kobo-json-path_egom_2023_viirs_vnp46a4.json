@@ -84,7 +84,7 @@
         "attribute_name": "Radiance",
         "attribute_description": "Radiance as bidirectional reflectance distribution function (BRDF) in nanoWatts per square centimeter per steradian",
         "attribute_source": "VIIRS",
-        "attribute_type": "int16",
+        "attribute_type": "float",
         "attribute_unit": "nW/cm^2/sr",
         "attribute_min_value": "0",
         "attribute_max_value": "5086"
@@ -106,7 +106,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "status": "draft"
+    "status": "draft",
+    "service_definition": "API|metadata|download"
   },
   "etl_group": {
     "source": "https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2023001.h09v06.001.2024020041202.h5",
@@ -122,14 +123,14 @@
     "format": "tif",
     "custom_etl": "hd5_extract",
     "custom_parameters": "//HDFEOS/GRIDS/VIIRS_Grid_DNB_2d/Data_Fields/NearNadir_Composite_Snow_Free",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-05 22:49:11",
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:52:34",
+  "_submission_time": "2026-12-02 22:19:21",
   "meta": {
-    "instanceID": "6bbc956b-2f0e-48cb-953a-83660932135"
+    "instanceID": "9a4be662-2c21-41d1-9d5b-a8364304284"
   }
 }

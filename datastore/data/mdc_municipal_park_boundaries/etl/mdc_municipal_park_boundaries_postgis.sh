@@ -6,7 +6,7 @@
 # Data source: https://opendata.arcgis.com/api/v3/datasets/16fe02a1defa45b28bf14a29fb5f0428_0/downloads/data?format=geojson&spatialRefId=4326&where=1%3D1
 # Destination postGIS table: mdc_municipal_park_boundaries
 #
-# Created by etl() on 2026-10-09 22:52:53
+# Created by etl() on 2026-12-01 22:58:33
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

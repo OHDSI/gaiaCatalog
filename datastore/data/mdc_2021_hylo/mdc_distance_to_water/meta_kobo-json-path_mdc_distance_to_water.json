@@ -132,7 +132,7 @@
     "language": "en",
     "size_group": [
       {
-        "size_bytes": "533777933",
+        "size_bytes": "533784081",
         "size_human_readable": "510M"
       }
     ]
@@ -174,10 +174,10 @@
         "attribute_name": "Distance",
         "attribute_description": "Distance to water in feet",
         "attribute_source": "Derived from WaterP from MDC Open Hub",
-        "attribute_type": "float32",
+        "attribute_type": "float",
         "attribute_unit": "feet",
         "attribute_min_value": "0",
-        "attribute_max_value": "15080.185546875",
+        "attribute_max_value": "15080.19",
         "attribute_end_date": "2023"
       }
     ],
@@ -239,8 +239,8 @@
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:52:14",
+  "_submission_time": "2026-12-01 22:46:40",
   "meta": {
-    "instanceID": "80692540-8c6f-4bfb-9c56-31249747110"
+    "instanceID": "a041d04e-d5df-4c48-9c46-f102442393"
   }
 }

@@ -6,7 +6,7 @@
 # Data source: https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/ElectricPowerPlants/FeatureServer/6/query?where=1%3D1&outFields=*&outSR=4326&f=json
 # Destination postGIS table: us_nuclear_power_plants
 #
-# Created by etl() on 2026-10-17 21:28:49
+# Created by etl() on 2026-12-01 23:03:55
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

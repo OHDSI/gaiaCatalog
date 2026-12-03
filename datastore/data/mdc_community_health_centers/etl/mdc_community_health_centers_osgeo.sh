@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/PaGISView_gdb/FeatureServer/0/query?where=DOR_DESC=%27CHARITABLE%20-%20EXEMPT%20:%20HEALTH%20CARE%27&outFields=*&outSR=4326&f=json&orderBy=ObjectId
 # Destination postGIS table: mdc_community_health_centers
 #
-# Created by etl() on 2026-10-17 21:28:29
+# Created by etl() on 2026-12-01 22:57:55
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -53,6 +53,7 @@ if [[ $do_update = 1 ]]; then
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi
   done
+  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_community_health_centers.geojson 2>&1
   # record download datestamp
   echo $(date '+%F %T') > datestamp
 fi

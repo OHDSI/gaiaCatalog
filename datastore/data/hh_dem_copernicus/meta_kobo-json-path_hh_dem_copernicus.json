@@ -117,7 +117,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "status": "draft"
+    "status": "draft",
+    "service_definition": "API|cdsapi|python"
   },
   "etl_group": {
     "source": "https://github.com/tibbben/copernicus_aggregate.git",
@@ -131,14 +132,14 @@
     "format": "nc",
     "custom_etl": "github_code",
     "custom_parameters": "python|copernicus_aggregate.py|json;table;extension;extent;attributes;bands;format|1984",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:45:04",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:45:05",
+  "_submission_time": "2026-12-01 22:20:58",
   "meta": {
-    "instanceID": "2ac7803f-0740-40f4-b0c7-c1778499618"
+    "instanceID": "9fdf45b9-7c93-45cd-8e2f-d563337885"
   }
 }

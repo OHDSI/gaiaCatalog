@@ -1,0 +1,81 @@
+#########
+# GDSC ETL is performed in two steps: shell script to ETL data into postgres
+# and then additional transformations with SQL in postGIS (if needed).
+####
+
+#########
+# Step 1 - bash script (pseudo code)
+####
+
+# create directory structure and move into it
+mkdir -p /data/hh_catastrominero_ingemmet/download -p /data/hh_catastrominero_ingemmet/etl
+chmod -R 777 /data/hh_catastrominero_ingemmet
+cd /data/hh_catastrominero_ingemmet
+
+# set update flag based on last update and update frequency
+do_update=0 if date() < last_update + update_frequency else do_update = 1
+
+# download if update flag is set:
+if do_update == 1 then
+ogr2ogr -nln hh_catastrominero_ingemmet download/hh_catastrominero_ingemmet.json 'https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_CATASTRO_MINERO_WGS84/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'
+
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_catastrominero_ingemmet.json 2>&1
+
+# load into postGIS with:
+ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/hh_catastrominero_ingemmet.json -nlt multipolygon -nln hh_catastrominero_ingemmet
+echo success: hh_catastrominero_ingemmet.json loaded with ogr2ogr
+
+
+#########
+# Step 2 - SQL script (pseudo code):
+####
+
+# remove duplicate points and make geometries valid:
+UPDATE hh_catastrominero_ingemmet
+  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));
+
+# add local geometry column and reproject existing geometries into local EPSG:
+ALTER TABLE hh_catastrominero_ingemmet DROP COLUMN IF EXISTS geom_local CASCADE;
+SELECT AddGeometryColumn (
+  'hh_catastrominero_ingemmet',
+  'geom_local', 5387, 'multipolygon', 2
+);
+UPDATE hh_catastrominero_ingemmet
+  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));
+CREATE INDEX hh_catastrominero_ingemmet_geom_local_idx
+  ON hh_catastrominero_ingemmet
+  USING GIST (geom_local);
+NOTIFY pgrst, 'reload schema';
+# Move into corrrect directory and create derivative directory in data package on osgeo
+cd /data/hh_catastrominero_ingemmet/
+mkdir -p derived
+
+# Create shapefile of table in derivate directory on osgeo 
+ogr2ogr -f "ESRI Shapefile" -overwrite derived/hh_catastrominero_ingemmet.shp PG:"<postgres connection>" hh_catastrominero_ingemmet
+
+# Create downloadable tarfile of shp in derivative directory on osgeo
+rm -f derived/hh_catastrominero_ingemmet.shp.tar.gz
+tar -czf derived/hh_catastrominero_ingemmet.shp.tar.gz meta_dcat_hh_catastrominero_ingemmet.json -C derived hh_catastrominero_ingemmet.shp hh_catastrominero_ingemmet.prj hh_catastrominero_ingemmet.shx hh_catastrominero_ingemmet.dbf
+
+# Create gpkg of table in derivate directory on osgeo 
+rm -f derived/hh_catastrominero_ingemmet.gpkg
+ogr2ogr -f GPKG -overwrite derived/hh_catastrominero_ingemmet.gpkg PG:"<postgres connection>" -select "objectid,codigou,fec_denu,concesion,tit_conces,hectagis,estado,d_estado,hor_denu,carta,zona,demagis,observ,leyenda,estado_minem,resol_exti,fecha_resol_exti,desic_resol_ext,ubica_exp,califica,sustancia,depa,provi,distri,direccion,hasdatum,fecha_actualizacion,geom" hh_catastrominero_ingemmet
+
+# Create downloadable tarfile of gpkg in derivative directory on osgeo
+rm -f derived/hh_catastrominero_ingemmet.gpkg.tar.gz
+tar -czf derived/hh_catastrominero_ingemmet.gpkg.tar.gz meta_dcat_hh_catastrominero_ingemmet.json -C derived hh_catastrominero_ingemmet.gpkg
+
+# Create geojson of table in derivate directory on osgeo 
+rm -f derived/hh_catastrominero_ingemmet.json
+ogr2ogr -f GeoJSON -overwrite derived/hh_catastrominero_ingemmet.json PG:"<postgres connection>" -select "objectid,codigou,fec_denu,concesion,tit_conces,hectagis,estado,d_estado,hor_denu,carta,zona,demagis,observ,leyenda,estado_minem,resol_exti,fecha_resol_exti,desic_resol_ext,ubica_exp,califica,sustancia,depa,provi,distri,direccion,hasdatum,fecha_actualizacion,geom" hh_catastrominero_ingemmet
+
+# Create downloadable tarfile of geojson in derivative directory on osgeo
+rm -f derived/hh_catastrominero_ingemmet.geojson.tar.gz
+tar -czf derived/hh_catastrominero_ingemmet.geojson.tar.gz meta_dcat_hh_catastrominero_ingemmet.json -C derived hh_catastrominero_ingemmet.json
+
+# Move into correct directory
+cd /data/hh_catastrominero_ingemmet/
+
+

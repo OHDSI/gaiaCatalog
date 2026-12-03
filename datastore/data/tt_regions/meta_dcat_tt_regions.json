@@ -23,7 +23,7 @@
   "prov:wasGeneratedBy": "GDSC automation (see Process Step)",
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
   "gdsc:label": "name",
-  "gdsc:attributes": ["osm_id;OpenStreetMap (OSM) ID;;varchar;;;;", "name;Region name;;varchar;;;;", "type;Type of boundary;;varchar;;;;", "admin_level;OSM Administrative level;;varchar;;;;", "boundary;OSM boundary type;;varchar;;;;", "other_tags;Any other OSM tags with values, first one is the ISO3166-2 code for the administrative region;;varchar;;;;"],
+  "gdsc:attributes": ["osm_id;OpenStreetMap (OSM) ID;;varchar;", "name;Region name;;varchar;", "type;Type of boundary;;varchar;", "admin_level;OSM Administrative level;;varchar;", "boundary;OSM boundary type;;varchar;", "other_tags;Any other OSM tags with values, first one is the ISO3166-2 code for the administrative region;;varchar;"],
   "gdsc:collections": ["tt-disease-risk"],
   "gdsc:functions": ["gdsc_get_attributes"],
   "gdsc:analyticConformsTo": "EPSG:8035",
@@ -31,10 +31,10 @@
   "gdsc:sponsor": ["IDSC;https://idsc.miami.edu", "Library;https://www.library.miami.edu"],
   "dcat:downloadURL": "https://overpass-api.de/api/interpreter?data=rel%5B%22ISO3166-2%22~%22^TT%22%5D%5Badmin_level=4%5D%5Btype=boundary%5D%5Bboundary=administrative%5D;(._;>;);out;",
   "gdsc:tablename": "tt_regions",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-08-25T23:49:05Z",
   "dct:accrualPeriodicity": "As Needed",
-  "gdsc:version": "2026-10-09T23:52:58Z",
+  "gdsc:version": "2026-12-01T22:58:50Z",
   "spdx:checksum": "TBD"
 }

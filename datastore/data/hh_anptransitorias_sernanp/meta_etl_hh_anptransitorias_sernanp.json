@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "vector",
+  "geometry": "multipolygon",
+  "epsg": "EPSG:4326",
+  "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+  "fields": ["objectid", "zr_codi", "zr_nomb", "anp_sect", "zr_ubpo", "anp_suleg", "zr_balec", "zr_felec", "zr_balem", "zr_felem", "shape", "met_link"],
+  "attributes": ["objectid", "zr_codi", "zr_nomb", "anp_sect", "zr_ubpo", "anp_suleg", "zr_balec", "zr_felec", "zr_balem", "zr_felem", "shape", "met_link"],
+  "local_epsg": "EPSG:5387",
+  "derive": ["shp", "geojson", "gpkg"],
+  "service": ["API", "arcgis", "query"],
+  "source": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/1/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+  "file": ["hh_anptransitorias_sernanp"],
+  "extension": "json",
+  "download": "esri_recursive_ogr",
+  "table": "hh_anptransitorias_sernanp",
+  "format": "json",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T19:18:57Z",
+  "update_frequency": "As Needed",
+  "checksum": "TBD"
+}

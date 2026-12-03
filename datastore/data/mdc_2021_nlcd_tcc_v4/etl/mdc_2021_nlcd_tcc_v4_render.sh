@@ -6,7 +6,7 @@
 # Data source: https://www.mrlc.gov/downloads/sciweb1/shared/mrlc/data-bundles/nlcd_tcc_CONUS_2021_v2021-4.zip
 # Destination postGIS table: mdc_2021_nlcd_tcc_v4
 #
-# Created by etl() on 2026-10-17 21:24:09
+# Created by etl() on 2026-12-01 22:47:20
 # Do not edit directly
 
 # create color raster

@@ -132,7 +132,7 @@
     "language": "en",
     "size_group": [
       {
-        "size_bytes": "533777933",
+        "size_bytes": "533784081",
         "size_human_readable": "510M"
       }
     ]
@@ -174,10 +174,10 @@
         "attribute_name": "Distance",
         "attribute_description": "Distance to parks in feet",
         "attribute_source": "Derived from MDC County and Municipal Parks Polygons",
-        "attribute_type": "float32",
+        "attribute_type": "float",
         "attribute_unit": "feet",
         "attribute_min_value": "0",
-        "attribute_max_value": "48558.36328125",
+        "attribute_max_value": "48558.36",
         "attribute_end_date": "2023"
       }
     ],
@@ -239,8 +239,8 @@
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:52:20",
+  "_submission_time": "2026-12-01 22:46:45",
   "meta": {
-    "instanceID": "4a9f2dc6-a193-40dc-86c0-59773668759"
+    "instanceID": "747cd94f-5937-4b9f-99ea-43915443122"
   }
 }

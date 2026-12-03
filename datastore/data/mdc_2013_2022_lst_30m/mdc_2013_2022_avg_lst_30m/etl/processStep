@@ -34,15 +34,15 @@ mkdir -p /data/mdc_2013_2022_lst_30m/mdc_2013_2022_avg_lst_30m/derived
 cd /data/mdc_2013_2022_lst_30m
 cat > /data/mdc_2013_2022_lst_30m/mdc_2013_2022_avg_lst_30m/derived/mdc_2013_2022_avg_lst_30m_color_ramp.txt <<_EOF
 33 127 39 4 255
-  31.20 166 54 3 255
-  29.04 217 72 1 255
-  26.70 241 105 19 255
-  24.36 253 141 60 255
-  22.02 253 174 107 255
-  19.68 253 208 162 255
-  17.34 254 230 206 255
-  15 255 245 235 255
-  0 0 0 0 0
+31.20 166 54 3 255
+29.04 217 72 1 255
+26.70 241 105 19 255
+24.36 253 141 60 255
+22.02 253 174 107 255
+19.68 253 208 162 255
+17.34 254 230 206 255
+15 255 245 235 255
+0 0 0 0 0
 _EOF
 gdaldem color-relief download/LST_Avg_Scenes/AvgMDC_LST_2013_2022.tif /data/mdc_2013_2022_lst_30m/mdc_2013_2022_avg_lst_30m/derived/mdc_2013_2022_avg_lst_30m_color_ramp.txt /data/mdc_2013_2022_lst_30m/mdc_2013_2022_avg_lst_30m/derived/mdc_2013_2022_avg_lst_30m_color.tif -alpha
 # create color raster and render raster tiles 

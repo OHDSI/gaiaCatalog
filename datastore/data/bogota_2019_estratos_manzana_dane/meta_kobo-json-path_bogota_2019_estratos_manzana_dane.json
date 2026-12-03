@@ -127,7 +127,8 @@
   "collection_group": {
     "collections": "bogota-disaster-resilience",
     "analytic_epsg": 4686,
-    "derivative_url": "/data/bogota_2019_estratos_manzana_dane/"
+    "derivative_url": "/data/bogota_2019_estratos_manzana_dane/",
+    "service_definition": "\u00a0"
   },
   "etl_group": {
     "source": "https://datosabiertos.bogota.gov.co/dataset/55467552-0af4-4524-a390-a2956035744e/resource/29f2d770-bd5d-4450-9e95-8737167ba12f/download/manzanaestratificacion.json",
@@ -146,8 +147,8 @@
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-18 11:24:12",
+  "_submission_time": "2026-12-01 22:05:41",
   "meta": {
-    "instanceID": "1bebecd9-5c7e-4163-839b-89439387107"
+    "instanceID": "ec3c8d1e-01f1-4b28-b82a-42121906077"
   }
 }

@@ -6,7 +6,7 @@
 # Data source: https://svi.cdc.gov/Documents/Data/2018/db/states/Florida.zip
 # Destination postGIS table: fl_2018_svi_tract
 #
-# Created by etl() on 2026-10-09 22:51:42
+# Created by etl() on 2026-12-01 22:34:21
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

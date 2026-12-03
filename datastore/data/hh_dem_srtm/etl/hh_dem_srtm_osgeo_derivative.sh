@@ -6,7 +6,7 @@
 # Data source: https://step.esa.int/auxdata/dem/SRTMGL1/
 # Destination postGIS table: hh_dem_srtm
 #
-# Created by etl() on 2026-10-17 21:44:25
+# Created by etl() on 2026-12-01 22:21:01
 # Do not edit directly
 
 # Move into corrrect directory and create derivative directory in data package on osgeo

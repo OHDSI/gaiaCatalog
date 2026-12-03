@@ -159,7 +159,7 @@
     "language": "en",
     "size_group": [
       {
-        "size_bytes": "533777933",
+        "size_bytes": "533784081",
         "size_human_readable": "510M"
       }
     ]
@@ -201,11 +201,10 @@
         "attribute_name": "NDVI",
         "attribute_description": "Normalized Difference Vegetation Index recentered from -1:1 to 1-200",
         "attribute_source": "derived from LandSat",
-        "attribute_type": "int8",
+        "attribute_type": "float",
         "attribute_unit": "-1:1 ~ 0-200",
         "attribute_unit_concept_id": "0",
-        "attribute_min_value": "0",
-        "attribute_max_value": "184",
+        "attribute_min_value": "184",
         "attribute_start_date": "2023"
       }
     ],
@@ -266,8 +265,8 @@
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-09 23:52:02",
+  "_submission_time": "2026-12-01 22:46:42",
   "meta": {
-    "instanceID": "788aab9b-bad3-444b-a9b6-74707617903"
+    "instanceID": "9921accf-522a-4bb9-87e8-e7425910752"
   }
 }

@@ -106,7 +106,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "status": "draft"
+    "status": "draft",
+    "service_definition": "API|metadata|download"
   },
   "etl_group": {
     "source": "https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2015001.h09v06.002.2025093111807.h5",
@@ -128,8 +129,8 @@
     "update_frequency": "Never",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:53:50",
+  "_submission_time": "2026-12-01 22:30:43",
   "meta": {
-    "instanceID": "fbeea588-f60a-4289-8ac3-23175680178"
+    "instanceID": "d3e8709d-320b-41c2-96bd-39249230451"
   }
 }

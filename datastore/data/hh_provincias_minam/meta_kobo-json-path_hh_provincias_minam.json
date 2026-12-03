@@ -1,0 +1,177 @@
+{
+  "control_group": {
+    "id": 205
+  },
+  "dublin_core_group": {
+    "title": "L\u00edmite Provincial Huayhuash (MINAM)",
+    "creator_group": [
+      {
+        "creator_name": "MINAM"
+      }
+    ],
+    "url": "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/ServicioBase/MapServer/13",
+    "publisher_group": [
+      {
+        "publisher_name": "MINAM"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Cordillera Huayhuash",
+        "coverage_identifier": "3938961",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "publication_date": "2025-02-07",
+    "description": "Las delimitaciones de las provincias del Per\u00fa",
+    "provenance": "MINAM",
+    "subject_group": [
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": "Provincias"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "multipolygon",
+    "epsg": 4326,
+    "extent": "TBD",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_provincias_minam/download -p /data/hh_provincias_minam/etl\nchmod -R 777 /data/hh_provincias_minam\ncd /data/hh_provincias_minam\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_provincias_minam download/hh_provincias_minam.json 'https://geoservidorperu.minam.gob.pe/arcgis/rest/services/ServicioBase/MapServer/13/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_provincias_minam.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_provincias_minam.json -nlt multipolygon -nln hh_provincias_minam\necho success: hh_provincias_minam.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_provincias_minam\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_provincias_minam DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_provincias_minam',\n  'geom_local', 5387, 'multipolygon', 2\n);\nUPDATE hh_provincias_minam\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\nCREATE INDEX hh_provincias_minam_geom_local_idx\n  ON hh_provincias_minam\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_provincias_minam/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_provincias_minam.shp PG:\"<postgres connection>\" hh_provincias_minam\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_provincias_minam.shp.tar.gz\ntar -czf derived/hh_provincias_minam.shp.tar.gz meta_dcat_hh_provincias_minam.json -C derived hh_provincias_minam.shp hh_provincias_minam.prj hh_provincias_minam.shx hh_provincias_minam.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_provincias_minam.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_provincias_minam.gpkg PG:\"<postgres connection>\" -select \"objectid,count_,first_idpr,nombprov,first_nomb,last_dcto,last_ley,first_fech,last_fecha,min_shape_,geom\" hh_provincias_minam\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_provincias_minam.gpkg.tar.gz\ntar -czf derived/hh_provincias_minam.gpkg.tar.gz meta_dcat_hh_provincias_minam.json -C derived hh_provincias_minam.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_provincias_minam.json\nogr2ogr -f GeoJSON -overwrite derived/hh_provincias_minam.json PG:\"<postgres connection>\" -select \"objectid,count_,first_idpr,nombprov,first_nomb,last_dcto,last_ley,first_fech,last_fecha,min_shape_,geom\" hh_provincias_minam\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_provincias_minam.geojson.tar.gz\ntar -czf derived/hh_provincias_minam.geojson.tar.gz meta_dcat_hh_provincias_minam.json -C derived hh_provincias_minam.json\n\n# Move into correct directory\ncd /data/hh_provincias_minam/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      {
+        "contact_name": "Timothy B. Norris",
+        "contact_last_name": "Norris",
+        "contact_first_name": "Timothy",
+        "contact_email": "tnorris@miami.edu",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/"
+      }
+    ],
+    "data_level": "derived"
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "objectid"
+      },
+      {
+        "value_field": "count_"
+      },
+      {
+        "value_field": "first_idpr"
+      },
+      {
+        "value_field": "nombprov"
+      },
+      {
+        "value_field": "first_nomb"
+      },
+      {
+        "value_field": "last_dcto"
+      },
+      {
+        "value_field": "last_ley"
+      },
+      {
+        "value_field": "first_fech"
+      },
+      {
+        "value_field": "last_fecha"
+      },
+      {
+        "value_field": "min_shape_"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "objectid"
+      },
+      {
+        "attribute_name": "count_"
+      },
+      {
+        "attribute_name": "first_idpr"
+      },
+      {
+        "attribute_name": "nombprov"
+      },
+      {
+        "attribute_name": "first_nomb"
+      },
+      {
+        "attribute_name": "last_dcto"
+      },
+      {
+        "attribute_name": "last_ley"
+      },
+      {
+        "attribute_name": "first_fech"
+      },
+      {
+        "attribute_name": "last_fecha"
+      },
+      {
+        "attribute_name": "min_shape_"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_provincias_minam/",
+    "sponsor_group": [
+      {
+        "sponsor_name": "IDSC",
+        "sponsor_url": "https://idsc.miami.edu"
+      },
+      {
+        "sponsor_name": "Library",
+        "sponsor_url": "https://www.library.miami.edu"
+      }
+    ],
+    "status": "draft",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/ServicioBase/MapServer/13/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_provincias_minam"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_provincias_minam",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:19:53",
+    "update_frequency": "1 week",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:19:54",
+  "meta": {
+    "instanceID": "b26ae15c-0c05-4ebf-a8f1-03761587157"
+  }
+}

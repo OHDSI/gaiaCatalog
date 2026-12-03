@@ -1,0 +1,15 @@
+#!/bin/bash
+
+# hh_montanas_osm_postgis_derivative.sh
+# Finish ETL into postGIS from postgis_derivative_postgis container
+#
+# Data source: https://overpass-api.de/api/interpreter?data=%28node%5B%22natural%22=%22peak%22%5D%28-10.7,-77.33,-9.8,-76.55%29;%29;%28._;%3E;%29;out;
+# Destination postGIS table: hh_montanas_osm
+#
+# Created by etl() on 2026-12-02 18:20:13
+# Do not edit directly
+
+# Move into correct directory
+cd /data/hh_montanas_osm/
+
+

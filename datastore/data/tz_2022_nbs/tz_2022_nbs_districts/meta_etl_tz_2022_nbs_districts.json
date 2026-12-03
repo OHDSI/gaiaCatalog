@@ -6,7 +6,7 @@
   "epsg": "EPSG:4326",
   "extent": "ENVELOPE(29.594677,40.446140,-0.984775,-11.760241)",
   "fields": ["dist_code", "reg_code", "reg_name"],
-  "attributes": ["dist_code;Unique district code;Tanzania National Bureau of Statistics;numeric;;;;", "\ndist_name; District names;Tanzania National Bureau of Statistics;string", "\nreg_code; unique code;Tanzania National Bureau of Statistics;numeric;;;;", "\nreg_name; name;Tanzania National Bureau of Statistics;varchar"],
+  "attributes": ["dist_code;Unique district code;Tanzania National Bureau of Statistics;varchar;;;;", "\ndist_name; District names;Tanzania National Bureau of Statistics;string", "\nreg_code; unique code;Tanzania National Bureau of Statistics;numeric;;;;", "\nreg_name; name;Tanzania National Bureau of Statistics;varchar"],
   "local_epsg": "EPSG:4326",
   "derive": ["shp"],
   "source": "https://microdata.nbs.go.tz/index.php/catalog/49/download/317",

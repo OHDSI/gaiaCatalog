@@ -103,14 +103,14 @@
     "table_name": "mdc_5000_addresses_normalized",
     "format": "csv",
     "etl_parameters": "-oo X_POSSIBLE_NAMES=x_coord -oo Y_POSSIBLE_NAMES=y_coord -s_srs EPSG:2236 -t_srs EPSG:4326",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:39:09",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:39:10",
+  "_submission_time": "2026-12-01 22:57:45",
   "meta": {
-    "instanceID": "635c9ca1-72a6-4a03-88ec-68833262070"
+    "instanceID": "2edfc855-f2b8-40f9-ae01-c3401210142"
   }
 }

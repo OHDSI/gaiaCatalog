@@ -125,76 +125,52 @@
     ],
     "attributes_group": [
       {
-        "attribute_name": "objectid",
-        "attribute_type": "int4",
-        "attribute_min_value": "198354",
-        "attribute_max_value": "268371"
+        "attribute_name": "objectid"
       },
       {
-        "attribute_name": "fid_invent",
-        "attribute_type": "int4",
-        "attribute_min_value": "196429",
-        "attribute_max_value": "368105"
+        "attribute_name": "fid_invent"
       },
       {
-        "attribute_name": "desc_cober",
-        "attribute_type": "varchar"
+        "attribute_name": "desc_cober"
       },
       {
-        "attribute_name": "zona_utm",
-        "attribute_type": "int4",
-        "attribute_min_value": "18",
-        "attribute_max_value": "18"
+        "attribute_name": "zona_utm"
       },
       {
-        "attribute_name": "macrozona",
-        "attribute_type": "varchar"
+        "attribute_name": "macrozona"
       },
       {
-        "attribute_name": "vertiente",
-        "attribute_type": "varchar"
+        "attribute_name": "vertiente"
       },
       {
-        "attribute_name": "ubig_dep",
-        "attribute_type": "varchar"
+        "attribute_name": "ubig_dep"
       },
       {
-        "attribute_name": "nomb_dep",
-        "attribute_type": "varchar"
+        "attribute_name": "nomb_dep"
       },
       {
-        "attribute_name": "ubig_prov",
-        "attribute_type": "varchar"
+        "attribute_name": "ubig_prov"
       },
       {
-        "attribute_name": "nomb_prov",
-        "attribute_type": "varchar"
+        "attribute_name": "nomb_prov"
       },
       {
-        "attribute_name": "ubig_dist",
-        "attribute_type": "varchar"
+        "attribute_name": "ubig_dist"
       },
       {
-        "attribute_name": "nomb_dist",
-        "attribute_type": "varchar"
+        "attribute_name": "nomb_dist"
       },
       {
-        "attribute_name": "nomb_capdi",
-        "attribute_type": "varchar"
+        "attribute_name": "nomb_capdi"
       },
       {
-        "attribute_name": "cod_uh",
-        "attribute_type": "varchar"
+        "attribute_name": "cod_uh"
       },
       {
-        "attribute_name": "nomb_uh",
-        "attribute_type": "varchar"
+        "attribute_name": "nomb_uh"
       },
       {
-        "attribute_name": "area_ha",
-        "attribute_type": "float8",
-        "attribute_min_value": "0.0900048797049",
-        "attribute_max_value": "804.362001252"
+        "attribute_name": "area_ha"
       }
     ]
   },
@@ -213,7 +189,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "status": "draft"
+    "status": "draft",
+    "service_definition": "API|geoserver|query"
   },
   "etl_group": {
     "source": "https://datacochageoespacial.inaigem.gob.pe/geoserver/inventario_bofedales/ows?service=WFS&version=1.0.0&request=GetFeature&typeName=inventario_bofedales%3Ainventario_bofedales_2023&outputFormat=application/json&bbox=-77.33,-10.7,-76.55,-9.8,EPSG:4326",
@@ -226,14 +203,14 @@
     "download": "curl",
     "table_name": "hh_2023_bofedales_inaigem",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:41:16",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:41:41",
+  "_submission_time": "2026-12-01 22:20:50",
   "meta": {
-    "instanceID": "99444b21-5347-4efd-8fc1-99977123072"
+    "instanceID": "6a189d35-0939-4e35-93fa-9994018172"
   }
 }

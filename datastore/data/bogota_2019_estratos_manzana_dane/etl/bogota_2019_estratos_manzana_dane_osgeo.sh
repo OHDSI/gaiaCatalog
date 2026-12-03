@@ -6,7 +6,7 @@
 # Data source: https://datosabiertos.bogota.gov.co/dataset/55467552-0af4-4524-a390-a2956035744e/resource/29f2d770-bd5d-4450-9e95-8737167ba12f/download/manzanaestratificacion.json
 # Destination postGIS table: bogota_2019_estratos_manzana_dane
 #
-# Created by etl() on 2026-10-18 10:24:26
+# Created by etl() on 2026-12-01 22:05:57
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

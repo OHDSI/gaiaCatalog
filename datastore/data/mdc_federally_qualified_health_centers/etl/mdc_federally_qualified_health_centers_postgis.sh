@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/FederallyQualifiedHealthCenter_gdb/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json
 # Destination postGIS table: mdc_federally_qualified_health_centers
 #
-# Created by etl() on 2026-10-17 21:28:13
+# Created by etl() on 2026-12-01 22:58:12
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

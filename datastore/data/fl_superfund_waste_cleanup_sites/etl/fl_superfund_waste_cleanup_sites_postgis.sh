@@ -6,7 +6,7 @@
 # Data source: https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/CLEANUP_SP/MapServer/1/query?where=1%3D1&outFields=*&outSR=4326&f=json
 # Destination postGIS table: fl_superfund_waste_cleanup_sites
 #
-# Created by etl() on 2026-10-17 21:30:53
+# Created by etl() on 2026-12-01 22:10:11
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

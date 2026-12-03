@@ -6,7 +6,7 @@
 # Data source: https://scholarship.miami.edu/view/fileRedirect?instCode=01UOML_INST&filePid=13395678880002976&download=true
 # Destination postGIS table: mdc_distance_to_parks
 #
-# Created by etl() on 2026-10-09 22:52:26
+# Created by etl() on 2026-12-01 22:46:46
 # Do not edit directly
 
 # create color raster

@@ -19,6 +19,10 @@ do_update=0 if date() < last_update + update_frequency else do_update = 1
 if do_update == 1 then
 wget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_brownfield_site.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Brownfield_gdb/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1
 
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_brownfield_site.json 2>&1
+
 # load into postGIS with:
 ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/mdc_brownfield_site.json -nlt multipolygon -nln mdc_brownfield_site
 echo success: mdc_brownfield_site.json loaded with ogr2ogr

@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/GeoStreets_gdb/FeatureServer/0/query?outFields=*&where=1%3D1&outSR=4326&f=geojson
 # Destination postGIS table: mdc_streets
 #
-# Created by etl() on 2026-10-17 21:37:31
+# Created by etl() on 2026-12-01 22:58:42
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

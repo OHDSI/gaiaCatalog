@@ -1,0 +1,192 @@
+{
+  "control_group": {
+    "id": 191
+  },
+  "dublin_core_group": {
+    "title": "Glaciares Huayhuash (ANA)",
+    "creator_group": [
+      {
+        "creator_name": "ANA"
+      }
+    ],
+    "url": "https://geosnirh.ana.gob.pe/server/rest/services/P%C3%BAblico/Glaciares/MapServer",
+    "publisher_group": [
+      {
+        "publisher_name": "SNIRH ANA"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Cordillera Huayhuash",
+        "coverage_identifier": "3938961",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "publication_date": "2021-06-03",
+    "description": "En la actualidad, la Unidad de Glaciolog\u00eda y Recursos H\u00eddricos de la Direcci\u00f3n de Conservaci\u00f3n y Planeamiento de Recursos H\u00eddricos de la Autoridad Nacional del Agua, se encarga de la evaluaci\u00f3n, monitoreo y cuantificaci\u00f3n del comportamiento de los glaciares y lagunas altoandinas de las cordilleras nevadas del pa\u00eds, con la finalidad de conocer la evoluci\u00f3n de los glaciares con relaci\u00f3n al cambio clim\u00e1tico y la prevenci\u00f3n ante los riesgos de los desastres naturales.",
+    "provenance": "Direct from source.",
+    "subject_group": [
+      {
+        "subject_term": "Per\u00fa "
+      },
+      {
+        "subject_term": " Huayhuash "
+      },
+      {
+        "subject_term": " Glaciares"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "multipolygon",
+    "epsg": 4326,
+    "extent": "TBD",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_glaciares_ana/download -p /data/hh_glaciares_ana/etl\nchmod -R 777 /data/hh_glaciares_ana\ncd /data/hh_glaciares_ana\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_glaciares_ana download/hh_glaciares_ana.json 'https://geosnirh.ana.gob.pe/server/rest/services/P%C3%BAblico/Glaciares/MapServer/39/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_glaciares_ana.json -nlt multipolygon -nln hh_glaciares_ana\necho success: hh_glaciares_ana.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_glaciares_ana\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_glaciares_ana DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_glaciares_ana',\n  'geom_local', 5387, 'multipolygon', 2\n);\nUPDATE hh_glaciares_ana\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\nCREATE INDEX hh_glaciares_ana_geom_local_idx\n  ON hh_glaciares_ana\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_glaciares_ana/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_glaciares_ana.shp PG:\"<postgres connection>\" hh_glaciares_ana\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_glaciares_ana.shp.tar.gz\ntar -czf derived/hh_glaciares_ana.shp.tar.gz meta_dcat_hh_glaciares_ana.json -C derived hh_glaciares_ana.shp hh_glaciares_ana.prj hh_glaciares_ana.shx hh_glaciares_ana.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_glaciares_ana.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_glaciares_ana.gpkg PG:\"<postgres connection>\" -select \"id,nombre,area_km2,cordillera,fecha_ims,cod_uh1,cod_uh2,ident,cod_uh3,a_gla_uh1,a_gla_uh2,a_gla_uh3,nombre_uh1,cod_glac,geom\" hh_glaciares_ana\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_glaciares_ana.gpkg.tar.gz\ntar -czf derived/hh_glaciares_ana.gpkg.tar.gz meta_dcat_hh_glaciares_ana.json -C derived hh_glaciares_ana.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_glaciares_ana.json\nogr2ogr -f GeoJSON -overwrite derived/hh_glaciares_ana.json PG:\"<postgres connection>\" -select \"id,nombre,area_km2,cordillera,fecha_ims,cod_uh1,cod_uh2,ident,cod_uh3,a_gla_uh1,a_gla_uh2,a_gla_uh3,nombre_uh1,cod_glac,geom\" hh_glaciares_ana\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_glaciares_ana.geojson.tar.gz\ntar -czf derived/hh_glaciares_ana.geojson.tar.gz meta_dcat_hh_glaciares_ana.json -C derived hh_glaciares_ana.json\n\n# Move into correct directory\ncd /data/hh_glaciares_ana/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      {
+        "contact_name": "Timothy B. Norris",
+        "contact_last_name": "Norris",
+        "contact_first_name": "Timothy",
+        "contact_email": "tnorris@miami.edu",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/"
+      }
+    ]
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "id"
+      },
+      {
+        "value_field": "nombre"
+      },
+      {
+        "value_field": "area_km2"
+      },
+      {
+        "value_field": "cordillera"
+      },
+      {
+        "value_field": "fecha_ims"
+      },
+      {
+        "value_field": "cod_uh1"
+      },
+      {
+        "value_field": "cod_uh2"
+      },
+      {
+        "value_field": "ident"
+      },
+      {
+        "value_field": "cod_uh3"
+      },
+      {
+        "value_field": "a_gla_uh1"
+      },
+      {
+        "value_field": "a_gla_uh2"
+      },
+      {
+        "value_field": "a_gla_uh3"
+      },
+      {
+        "value_field": "nombre_uh1"
+      },
+      {
+        "value_field": "cod_glac"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "id"
+      },
+      {
+        "attribute_name": "nombre"
+      },
+      {
+        "attribute_name": "area_km2"
+      },
+      {
+        "attribute_name": "cordillera"
+      },
+      {
+        "attribute_name": "fecha_ims"
+      },
+      {
+        "attribute_name": "cod_uh1"
+      },
+      {
+        "attribute_name": "cod_uh2"
+      },
+      {
+        "attribute_name": "ident"
+      },
+      {
+        "attribute_name": "cod_uh3"
+      },
+      {
+        "attribute_name": "a_gla_uh1"
+      },
+      {
+        "attribute_name": "a_gla_uh2"
+      },
+      {
+        "attribute_name": "a_gla_uh3"
+      },
+      {
+        "attribute_name": "nombre_uh1"
+      },
+      {
+        "attribute_name": "cod_glac"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_glaciares_ana/",
+    "service_definition": "\u00a0"
+  },
+  "etl_group": {
+    "source": "https://geosnirh.ana.gob.pe/server/rest/services/P%C3%BAblico/Glaciares/MapServer/39/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_glaciares_ana"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_glaciares_ana",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:20:24",
+    "update_frequency": "As Needed",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:20:25",
+  "meta": {
+    "instanceID": "bc60e8d0-b40f-4c83-afab-a3372900455"
+  }
+}

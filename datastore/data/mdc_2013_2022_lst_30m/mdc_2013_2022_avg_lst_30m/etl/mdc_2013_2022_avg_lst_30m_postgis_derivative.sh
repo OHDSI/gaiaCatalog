@@ -6,7 +6,7 @@
 # Data source: https://scholarship.miami.edu/view/fileRedirect?instCode=01UOML_INST&filePid=13440658420002976&download=true
 # Destination postGIS table: mdc_2013_2022_avg_lst_30m
 #
-# Created by etl() on 2026-10-10 21:07:58
+# Created by etl() on 2026-12-01 22:30:25
 # Do not edit directly
 
 # Move into correct directory

@@ -28,10 +28,10 @@
   "dcat:accessURL": "/data/hh_lagunas_ana/",
   "dcat:downloadURL": "https://geosnirh.ana.gob.pe/server/rest/services/P%C3%BAblico/Lagunas/MapServer/36/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
   "gdsc:tablename": "hh_lagunas_ana",
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-17T22:42:48Z",
   "dct:accrualPeriodicity": "Never",
-  "gdsc:version": "2026-10-17T22:42:49Z",
+  "gdsc:version": "2026-12-01T22:21:04Z",
   "spdx:checksum": "TBD"
 }

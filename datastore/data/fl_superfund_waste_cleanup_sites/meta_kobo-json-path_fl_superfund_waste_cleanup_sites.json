@@ -65,7 +65,7 @@
     "language": "en",
     "size_group": [
       {
-        "size_bytes": "28548",
+        "size_bytes": "28551",
         "size_human_readable": "28K"
       }
     ]
@@ -76,7 +76,7 @@
     "epsg": 4326,
     "extent": "ENVELOPE(-87.238268,-80.073667,30.728050,25.815579)",
     "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/fl_superfund_waste_cleanup_sites/download -p /data/fl_superfund_waste_cleanup_sites/etl\nchmod -R 777 /data/fl_superfund_waste_cleanup_sites\ncd /data/fl_superfund_waste_cleanup_sites\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/fl_superfund_waste_cleanup_sites.json 'https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/CLEANUP_SP/MapServer/1/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/fl_superfund_waste_cleanup_sites.json -nlt point -nln fl_superfund_waste_cleanup_sites\necho success: fl_superfund_waste_cleanup_sites.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE fl_superfund_waste_cleanup_sites\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE fl_superfund_waste_cleanup_sites DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'fl_superfund_waste_cleanup_sites',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE fl_superfund_waste_cleanup_sites\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX fl_superfund_waste_cleanup_sites_geom_local_idx\n  ON fl_superfund_waste_cleanup_sites\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/fl_superfund_waste_cleanup_sites/download -p /data/fl_superfund_waste_cleanup_sites/etl\nchmod -R 777 /data/fl_superfund_waste_cleanup_sites\ncd /data/fl_superfund_waste_cleanup_sites\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/fl_superfund_waste_cleanup_sites.json 'https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/CLEANUP_SP/MapServer/1/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/fl_superfund_waste_cleanup_sites.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/fl_superfund_waste_cleanup_sites.json -nlt point -nln fl_superfund_waste_cleanup_sites\necho success: fl_superfund_waste_cleanup_sites.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE fl_superfund_waste_cleanup_sites\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE fl_superfund_waste_cleanup_sites DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'fl_superfund_waste_cleanup_sites',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE fl_superfund_waste_cleanup_sites\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX fl_superfund_waste_cleanup_sites_geom_local_idx\n  ON fl_superfund_waste_cleanup_sites\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
     "processor": "GDSC automation (see Process Step)",
     "point_of_contact_group": [
       {
@@ -104,40 +104,31 @@
     ],
     "attributes_group": [
       {
-        "attribute_name": "eric_id",
-        "attribute_type": "varchar"
+        "attribute_name": "eric_id"
       },
       {
-        "attribute_name": "name",
-        "attribute_type": "varchar"
+        "attribute_name": "name"
       },
       {
-        "attribute_name": "address",
-        "attribute_type": "varchar"
+        "attribute_name": "address"
       },
       {
-        "attribute_name": "city",
-        "attribute_type": "varchar"
+        "attribute_name": "city"
       },
       {
-        "attribute_name": "county",
-        "attribute_type": "varchar"
+        "attribute_name": "county"
       },
       {
-        "attribute_name": "district",
-        "attribute_type": "varchar"
+        "attribute_name": "district"
       },
       {
-        "attribute_name": "program",
-        "attribute_type": "varchar"
+        "attribute_name": "program"
       },
       {
-        "attribute_name": "status",
-        "attribute_type": "varchar"
+        "attribute_name": "status"
       },
       {
-        "attribute_name": "manager",
-        "attribute_type": "varchar"
+        "attribute_name": "manager"
       }
     ]
   },
@@ -156,7 +147,8 @@
         "sponsor_url": "https://www.library.miami.edu"
       }
     ],
-    "disclaimer": "Because a variety of sources and methods were used to derive information for this data, the quality of the locations may vary accordingly. The data is undergoing review to improve accuracy. This data is intended to be used for general locational representation and should not be considered appropriate for legal and/or cadastral purposes."
+    "disclaimer": "Because a variety of sources and methods were used to derive information for this data, the quality of the locations may vary accordingly. The data is undergoing review to improve accuracy. This data is intended to be used for general locational representation and should not be considered appropriate for legal and/or cadastral purposes.",
+    "service_definition": "API|arcgis|query"
   },
   "etl_group": {
     "source": "https://ca.dep.state.fl.us/arcgis/rest/services/OpenData/CLEANUP_SP/MapServer/1/query?where=1%3D1&outFields=*&outSR=4326&f=json",
@@ -169,14 +161,14 @@
     "download": "wget",
     "table_name": "fl_superfund_waste_cleanup_sites",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
-    "last_updated": "2026-10-17 22:30:50",
+    "last_updated": "2026-12-01 15:53:29",
     "update_frequency": "1 day",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:30:52",
+  "_submission_time": "2026-12-01 22:10:10",
   "meta": {
-    "instanceID": "e25f6315-2d4c-4b0b-864f-a5415482454"
+    "instanceID": "fffef053-22c2-4542-8aae-0849924486"
   }
 }

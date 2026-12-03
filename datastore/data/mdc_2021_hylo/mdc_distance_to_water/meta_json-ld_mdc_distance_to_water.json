@@ -244,14 +244,14 @@
       "@type": "PropertyValue",
       "name": "Distance",
       "description": "Distance to water in feet",
-      "qudt:dataType": "float32",
+      "qudt:dataType": "float",
       "unitText": "feet",
       "minValue": "0",
-      "maxValue": "15080.185546875",
+      "maxValue": "15080.19",
       "endDate": "2023"
     }
   ],
   "distribution": "/data/mdc_2021_hylo/mdc_distance_to_water/",
   "dateModified": "2026-10-05 21:40:39",
-  "version": "2026-10-09"
+  "version": "2026-12-01"
 }

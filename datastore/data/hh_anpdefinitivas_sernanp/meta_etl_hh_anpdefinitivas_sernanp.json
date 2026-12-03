@@ -1,0 +1,23 @@
+{
+  "rights": "Public Domain",
+  "structure": "vector",
+  "geometry": "multipolygon",
+  "epsg": "EPSG:4326",
+  "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+  "fields": ["objectid", "anp_cate", "anp_codi", "anp_nomb", "anp_sect", "anp_ubpo", "anp_suleg", "anp_uicn", "anp_balec", "anp_felec", "anp_balem", "anp_felem", "shape", "met_link", "am_legal"],
+  "attributes": ["objectid", "anp_cate", "anp_codi", "anp_nomb", "anp_sect", "anp_ubpo", "anp_suleg", "anp_uicn", "anp_balec", "anp_felec", "anp_balem", "anp_felem", "shape", "met_link", "am_legal"],
+  "local_epsg": "EPSG:5387",
+  "derive": ["shp", "geojson", "gpkg"],
+  "service": ["API", "arcgis", "query"],
+  "source": "https://geoservicios.sernanp.gob.pe/arcgis/rest/services/base_fisica/peru_sernanp_0102/MapServer/0/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+  "file": ["hh_anpdefinitivas_sernanp"],
+  "extension": "json",
+  "download": "esri_recursive_ogr",
+  "table": "hh_anpdefinitivas_sernanp",
+  "format": "json",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T19:18:53Z",
+  "update_frequency": "As Needed",
+  "checksum": "TBD"
+}

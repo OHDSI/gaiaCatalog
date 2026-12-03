@@ -1,0 +1,192 @@
+{
+  "control_group": {
+    "id": 207
+  },
+  "dublin_core_group": {
+    "title": "Centros Poblados Huayhuash (IDEP)",
+    "creator_group": [
+      {
+        "creator_name": "IDEP"
+      }
+    ],
+    "url": "https://www.idep.gob.pe/geoportal/rest/services/DATOS_GEOESPACIALES/CENTROS_POBLADOS/FeatureServer/3",
+    "publisher_group": [
+      {
+        "publisher_name": "IDEP"
+      }
+    ],
+    "rights": "Public Domain",
+    "coverage_group": [
+      {
+        "coverage_name": "Cordillera Huayhuash",
+        "coverage_identifier": "3938961",
+        "coverage_identifier_schema": "geonames",
+        "coverage_identifier_schema_uri": "https://www.geonames.org/"
+      }
+    ],
+    "resource_type": "Vector Dataset",
+    "publication_date": "2017-01-01",
+    "description": "Centros Poblados de Huayuhash",
+    "provenance": "IDEP",
+    "subject_group": [
+      {
+        "subject_term": "Huayhuash"
+      },
+      {
+        "subject_term": "Per\u00fa"
+      },
+      {
+        "subject_term": " Centros poblados"
+      }
+    ],
+    "language": "es",
+    "size_group": [
+      {
+        "size_bytes": "0",
+        "size_human_readable": "0"
+      }
+    ]
+  },
+  "iso_group": {
+    "structure": "vector",
+    "geometry": "point",
+    "epsg": 4326,
+    "extent": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)",
+    "lineage": "TBD",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/hh_centrospoblados_idep/download -p /data/hh_centrospoblados_idep/etl\nchmod -R 777 /data/hh_centrospoblados_idep\ncd /data/hh_centrospoblados_idep\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nogr2ogr -nln hh_centrospoblados_idep download/hh_centrospoblados_idep.json 'https://www.idep.gob.pe/geoportal/rest/services/DATOS_GEOESPACIALES/CENTROS_POBLADOS/FeatureServer/3/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson 2>&1'\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_centrospoblados_idep.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_centrospoblados_idep.json -nlt point -nln hh_centrospoblados_idep\necho success: hh_centrospoblados_idep.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE hh_centrospoblados_idep\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE hh_centrospoblados_idep DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'hh_centrospoblados_idep',\n  'geom_local', 5387, 'point', 2\n);\nUPDATE hh_centrospoblados_idep\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,5387)));\nCREATE INDEX hh_centrospoblados_idep_geom_local_idx\n  ON hh_centrospoblados_idep\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/hh_centrospoblados_idep/\nmkdir -p derived\n\n# Create shapefile of table in derivate directory on osgeo \nogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_centrospoblados_idep.shp PG:\"<postgres connection>\" hh_centrospoblados_idep\n\n# Create downloadable tarfile of shp in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_idep.shp.tar.gz\ntar -czf derived/hh_centrospoblados_idep.shp.tar.gz meta_dcat_hh_centrospoblados_idep.json -C derived hh_centrospoblados_idep.shp hh_centrospoblados_idep.prj hh_centrospoblados_idep.shx hh_centrospoblados_idep.dbf\n\n# Create gpkg of table in derivate directory on osgeo \nrm -f derived/hh_centrospoblados_idep.gpkg\nogr2ogr -f GPKG -overwrite derived/hh_centrospoblados_idep.gpkg PG:\"<postgres connection>\" -select \"nom_poblad,fuente,c\u00f3digo,cat_poblad,dist,prov,dep,c\u00f3d_int,categoria,x,y,n_busqda,geom\" hh_centrospoblados_idep\n\n# Create downloadable tarfile of gpkg in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_idep.gpkg.tar.gz\ntar -czf derived/hh_centrospoblados_idep.gpkg.tar.gz meta_dcat_hh_centrospoblados_idep.json -C derived hh_centrospoblados_idep.gpkg\n\n# Create geojson of table in derivate directory on osgeo \nrm -f derived/hh_centrospoblados_idep.json\nogr2ogr -f GeoJSON -overwrite derived/hh_centrospoblados_idep.json PG:\"<postgres connection>\" -select \"nom_poblad,fuente,c\u00f3digo,cat_poblad,dist,prov,dep,c\u00f3d_int,categoria,x,y,n_busqda,geom\" hh_centrospoblados_idep\n\n# Create downloadable tarfile of geojson in derivative directory on osgeo\nrm -f derived/hh_centrospoblados_idep.geojson.tar.gz\ntar -czf derived/hh_centrospoblados_idep.geojson.tar.gz meta_dcat_hh_centrospoblados_idep.json -C derived hh_centrospoblados_idep.json\n\n# Move into correct directory\ncd /data/hh_centrospoblados_idep/\n\n",
+    "processor": "GDSC automation (see Process Step)",
+    "point_of_contact_group": [
+      {
+        "contact_name": "Timothy B. Norris",
+        "contact_last_name": "Norris",
+        "contact_first_name": "Timothy",
+        "contact_email": "tnorris@miami.edu",
+        "contact_identifier": "https://orcid.org/0000-0002-0898-3027",
+        "contact_identifier_schema": "orcid",
+        "contact_identifier_schema_uri": "https://orcid.org/",
+        "contact_affiliation": "University of Miami Libraries, Frost Institute for Data Science and Computing",
+        "contact_affiliation_identifier": "https://ror.org/02dgjyy92",
+        "contact_affiliation_schema": "ror",
+        "contact_affiliation_schema_uri": "https://ror.org/"
+      }
+    ],
+    "data_level": "derived"
+  },
+  "cartography_group": {
+    "values_group": [
+      {
+        "value_field": "nom_poblad"
+      },
+      {
+        "value_field": "fuente"
+      },
+      {
+        "value_field": "c\u00f3digo"
+      },
+      {
+        "value_field": "cat_poblad"
+      },
+      {
+        "value_field": "dist"
+      },
+      {
+        "value_field": "prov"
+      },
+      {
+        "value_field": "dep"
+      },
+      {
+        "value_field": "c\u00f3d_int"
+      },
+      {
+        "value_field": "categoria"
+      },
+      {
+        "value_field": "x"
+      },
+      {
+        "value_field": "y"
+      },
+      {
+        "value_field": "n_busqda"
+      }
+    ],
+    "attributes_group": [
+      {
+        "attribute_name": "nom_poblad"
+      },
+      {
+        "attribute_name": "fuente"
+      },
+      {
+        "attribute_name": "c\u00f3digo"
+      },
+      {
+        "attribute_name": "cat_poblad"
+      },
+      {
+        "attribute_name": "dist"
+      },
+      {
+        "attribute_name": "prov"
+      },
+      {
+        "attribute_name": "dep"
+      },
+      {
+        "attribute_name": "c\u00f3d_int"
+      },
+      {
+        "attribute_name": "categoria"
+      },
+      {
+        "attribute_name": "x"
+      },
+      {
+        "attribute_name": "y"
+      },
+      {
+        "attribute_name": "n_busqda"
+      }
+    ]
+  },
+  "collection_group": {
+    "collections": "hh-conservacion",
+    "analytic_epsg": 5387,
+    "derivatives": "shp geojson gpkg",
+    "derivative_url": "/data/hh_centrospoblados_idep/",
+    "sponsor_group": [
+      {
+        "sponsor_name": "IDSC",
+        "sponsor_url": "https://idsc.miami.edu"
+      },
+      {
+        "sponsor_name": "Library",
+        "sponsor_url": "https://www.library.miami.edu"
+      }
+    ],
+    "status": "draft",
+    "service_definition": "API|arcgis|query"
+  },
+  "etl_group": {
+    "source": "https://www.idep.gob.pe/geoportal/rest/services/DATOS_GEOESPACIALES/CENTROS_POBLADOS/FeatureServer/3/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&where=1%3D1&outSR=4326&f=geojson",
+    "file_name_group": [
+      {
+        "file_name_value": "hh_centrospoblados_idep"
+      }
+    ],
+    "extension": "json",
+    "download": "esri_recursive_ogr",
+    "table_name": "hh_centrospoblados_idep",
+    "format": "json",
+    "up": "true",
+    "podid": "gaia-db",
+    "last_updated": "2026-12-02 19:20:02",
+    "update_frequency": "As Needed",
+    "checksum": "TBD"
+  },
+  "_submission_time": "2026-12-02 18:20:02",
+  "meta": {
+    "instanceID": "d9f664dd-f72c-44c9-9093-53582128852"
+  }
+}

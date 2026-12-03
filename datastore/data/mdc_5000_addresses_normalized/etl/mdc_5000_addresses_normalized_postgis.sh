@@ -6,7 +6,7 @@
 # Data source: file:///data/mdc_5000_addresses_normalized/download/mdc_5000_addresses_normalized
 # Destination postGIS table: mdc_5000_addresses_normalized
 #
-# Created by etl() on 2026-10-17 21:39:10
+# Created by etl() on 2026-12-01 22:57:46
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files

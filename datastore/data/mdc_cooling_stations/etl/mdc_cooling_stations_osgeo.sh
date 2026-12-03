@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Cooling_Centers/FeatureServer/0/query?where=1%3D1&outFields=*&returnGeometry=true&outSR=4326&f=geojson
 # Destination postGIS table: mdc_cooling_stations
 #
-# Created by etl() on 2026-10-17 21:32:21
+# Created by etl() on 2026-12-01 22:57:57
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -53,6 +53,7 @@ if [[ $do_update = 1 ]]; then
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi
   done
+  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_cooling_stations.json 2>&1
   # record download datestamp
   echo $(date '+%F %T') > datestamp
 fi

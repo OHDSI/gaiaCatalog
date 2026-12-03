@@ -19,6 +19,10 @@ do_update=0 if date() < last_update + update_frequency else do_update = 1
 if do_update == 1 then
 ogr2ogr -nln mdc_sexual_predators download/mdc_sexual_predators.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/SEXPRED_gdb/FeatureServer/0/query?outFields=*&where=1%3D1&outSR=4326&f=geojson 2>&1'
 
+# replace column names Shape__Length and Shape__Area to avoid conflict when
+# providing as service on ArcServer.
+sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_sexual_predators.json 2>&1
+
 # load into postGIS with:
 ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:"<postgres connection>" download/mdc_sexual_predators.json -nlt point -nln mdc_sexual_predators
 echo success: mdc_sexual_predators.json loaded with ogr2ogr

@@ -1,0 +1,217 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "schema": "https://schema.org/",
+    "@language": "en",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@type": "schema:Dataset",
+      "@id": "https://gdsc.idsc.miami.edu/detail/hh_rvnacional_ign",
+      "name": "Red Vial Nacional Huayhuash (IGN)",
+      "description": "Los datos corresponden a las carreteras de inter\u00e9s nacional; conformada por los principales ejes longitudinales y transversales, que constituyen la base del Sistema Nacional de Carreteras (SINAC); carreteras que sirven como elemento receptor de las carreteras Departamentales o Regionales y de las carreteras Vecinales o Rurales.",
+      "url": "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicio_Degradacion_tematicas/MapServer/1",
+      "inLanguage": "es",
+      "dateModified": "2026-12-02 19:19:31",
+      "creator": [
+        {
+          "@type": "Role",
+          "roleName": "creator",
+          "creator": {
+            "@type": "Organization",
+            "name": "MTC"
+          }
+        }
+      ],
+      "provider": {
+        "@type": "Organization",
+        "name": "MINAM"
+      },
+      "spatialCoverage": {
+        "@type": "Place",
+        "name": "Cordillera Huayhuash",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "name": "geonames",
+            "value": "3938961",
+            "url": "https://www.geonames.org/3938961"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "Spatial Reference System",
+            "value": "http://www.opengis.net/def/crs/EPSG/0/4326"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "extent",
+            "value": "TBD"
+          }
+        ]
+      },
+      "keywords": [
+        "Per\u00fa",
+        "Huayhuash",
+        "Red Vial Nacional"
+      ],
+      "includedInDataCatalog": [
+        {
+          "@type": "DataCatalog",
+          "@id": "https://gdsc.idsc.miami.edu",
+          "name": "Geospatial Digital Special Collections",
+          "url": "https://gdsc.idsc.miami.edu"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "hh-conservacion",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=hh-conservacion",
+          "url": "https://gdsc.idsc.miami.edu/?collection=hh-conservacion"
+        }
+      ],
+      "measurementTechnique": [
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Data Structure",
+          "termCode": "vector",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "dataRepresentation",
+            "url": "https://gdsc.idsc.miami.edu/vocab/dataRepresentation"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Vector Geometry",
+          "termCode": "multilinestring",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "vectorGeometry",
+            "url": "https://gdsc.idsc.miami.edu/vocab/vectorGeometry"
+          }
+        }
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "Source distribution",
+          "contentUrl": "https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicio_Degradacion_tematicas/MapServer/1/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson",
+          "encodingFormat": "application/json"
+        }
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "postgis_table",
+          "value": "hh_rvnacional_ign"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "kobo_record_id",
+          "value": "184"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "process_step",
+          "value": "#########\n  # GDSC ETL is performed in two steps: shell script to ETL data into postgres\n  # and then additional transformations with SQL in postGIS (if needed).\n  ####\n  \n  #########\n  # Step 1 - bash script (pseudo code)\n  ####\n  \n  # create directory structure and move into it\n  mkdir -p /data/hh_rvnacional_ign/download -p /data/hh_rvnacional_ign/etl\n  chmod -R 777 /data/hh_rvnacional_ign\n  cd /data/hh_rvnacional_ign\n  \n  # set update flag based on last update and update frequency\n  do_update=0 if date() < last_update + update_frequency else do_update = 1\n  \n  # download if update flag is set:\n  if do_update == 1 then\n  ogr2ogr -nln hh_rvnacional_ign download/hh_rvnacional_ign.json 'https://geoservidorperu.minam.gob.pe/arcgis/rest/services/Servicio_Degradacion_tematicas/MapServer/1/query?where=1%3D1&geometry=%22xmin%22%3A-77.33%2C%22ymin%22%3A-10.7%2C%22xmax%22%3A-76.55%2C%22ymax%22%3A-9.8&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=*&returnGeometry=true&outSR=4326&f=geojson 2>&1'\n  \n  # replace column names Shape__Length and Shape__Area to avoid conflict when\n  # providing as service on ArcServer.\n  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_rvnacional_ign.json 2>&1\n  \n  # load into postGIS with:\n  ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_rvnacional_ign.json -nlt multilinestring -nln hh_rvnacional_ign\n  echo success: hh_rvnacional_ign.json loaded with ogr2ogr\n  \n  \n  #########\n  # Step 2 - SQL script (pseudo code):\n  ####\n  \n  # remove duplicate points and make geometries valid:\n  UPDATE hh_rvnacional_ign\n    SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n  \n  # add local geometry column and reproject existing geometries into local EPSG:\n  ALTER TABLE hh_rvnacional_ign DROP COLUMN IF EXISTS geom_local CASCADE;\n  SELECT AddGeometryColumn (\n    'hh_rvnacional_ign',\n    'geom_local', 5387, 'multilinestring', 2\n  );\n  UPDATE hh_rvnacional_ign\n    SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(ST_Multi(geom),5387)));\n  CREATE INDEX hh_rvnacional_ign_geom_local_idx\n    ON hh_rvnacional_ign\n    USING GIST (geom_local);\n  NOTIFY pgrst, 'reload schema';\n  # Move into corrrect directory and create derivative directory in data package on osgeo\n  cd /data/hh_rvnacional_ign/\n  mkdir -p derived\n  \n  # Create shapefile of table in derivate directory on osgeo \n  ogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_rvnacional_ign.shp PG:\"<postgres connection>\" hh_rvnacional_ign\n  \n  # Create downloadable tarfile of shp in derivative directory on osgeo\n  rm -f derived/hh_rvnacional_ign.shp.tar.gz\n  tar -czf derived/hh_rvnacional_ign.shp.tar.gz meta_dcat_hh_rvnacional_ign.json -C derived hh_rvnacional_ign.shp hh_rvnacional_ign.prj hh_rvnacional_ign.shx hh_rvnacional_ign.dbf\n  \n  # Create gpkg of table in derivate directory on osgeo \n  rm -f derived/hh_rvnacional_ign.gpkg\n  ogr2ogr -f GPKG -overwrite derived/hh_rvnacional_ign.gpkg PG:\"<postgres connection>\" -select \"objectid,dpto,ruta_d044,red_044,longkm_d44,super_rod,shape_stlength__,geom\" hh_rvnacional_ign\n  \n  # Create downloadable tarfile of gpkg in derivative directory on osgeo\n  rm -f derived/hh_rvnacional_ign.gpkg.tar.gz\n  tar -czf derived/hh_rvnacional_ign.gpkg.tar.gz meta_dcat_hh_rvnacional_ign.json -C derived hh_rvnacional_ign.gpkg\n  \n  # Create geojson of table in derivate directory on osgeo \n  rm -f derived/hh_rvnacional_ign.json\n  ogr2ogr -f GeoJSON -overwrite derived/hh_rvnacional_ign.json PG:\"<postgres connection>\" -select \"objectid,dpto,ruta_d044,red_044,longkm_d44,super_rod,shape_stlength__,geom\" hh_rvnacional_ign\n  \n  # Create downloadable tarfile of geojson in derivative directory on osgeo\n  rm -f derived/hh_rvnacional_ign.geojson.tar.gz\n  tar -czf derived/hh_rvnacional_ign.geojson.tar.gz meta_dcat_hh_rvnacional_ign.json -C derived hh_rvnacional_ign.json\n  \n  # Move into correct directory\n  cd /data/hh_rvnacional_ign/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "processor",
+          "value": "GDSC automation (see Process Step)"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "cartography_value_field",
+          "value": "objectid"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Spatial Reference System",
+          "value": "http://www.opengis.net/def/crs/EPSG/0/5387"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivatives",
+          "value": "shp geojson gpkg"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "download_method",
+          "value": "esri_recursive_ogr"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "source_file",
+          "value": "{'etl_group/file_name_group/file_name_value': 'hh_rvnacional_ign'}"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "podid",
+          "value": "gaia-db"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "up",
+          "value": "true"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "serviceDefinition",
+          "value": "API|arcgis|query"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivativeUrl",
+          "value": "/data/hh_rvnacional_ign/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "pointOfContact",
+          "value": "{'iso_group/point_of_contact_group/contact_affiliation': 'University of Miami Libraries, Frost Institute for Data Science and Computing', 'iso_group/point_of_contact_group/contact_affiliation_identifier': 'https://ror.org/02dgjyy92', 'iso_group/point_of_contact_group/contact_affiliation_schema': 'ror', 'iso_group/point_of_contact_group/contact_affiliation_schema_uri': 'https://ror.org/', 'iso_group/point_of_contact_group/contact_email': 'tnorris@miami.edu', 'iso_group/point_of_contact_group/contact_first_name': 'Timothy', 'iso_group/point_of_contact_group/contact_identifier': 'https://orcid.org/0000-0002-0898-3027', 'iso_group/point_of_contact_group/contact_identifier_schema': 'orcid', 'iso_group/point_of_contact_group/contact_identifier_schema_uri': 'https://orcid.org/', 'iso_group/point_of_contact_group/contact_last_name': 'Norris', 'iso_group/point_of_contact_group/contact_name': 'Timothy B. Norris'}"
+        }
+      ],
+      "dct:accrualPeriodicity": "As Needed",
+      "variableMeasured": [
+        {
+          "@type": "PropertyValue",
+          "name": "objectid",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "dpto",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "ruta_d044",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "red_044",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "longkm_d44",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "super_rod",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "shape_stlength__",
+          "description": ""
+        }
+      ],
+      "isAccessibleForFree": false,
+      "dct:provenance": "Direct from source.",
+      "additionalType": "Vector Dataset"
+    }
+  ]
+}

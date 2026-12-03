@@ -73,7 +73,7 @@
     "epsg": 4326,
     "extent": "TBD",
     "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/us_nuclear_power_plants/download -p /data/us_nuclear_power_plants/etl\nchmod -R 777 /data/us_nuclear_power_plants\ncd /data/us_nuclear_power_plants\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/us_nuclear_power_plants.json 'https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/ElectricPowerPlants/FeatureServer/6/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/us_nuclear_power_plants.json -nlt point -nln us_nuclear_power_plants\necho success: us_nuclear_power_plants.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE us_nuclear_power_plants\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE us_nuclear_power_plants DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'us_nuclear_power_plants',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE us_nuclear_power_plants\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX us_nuclear_power_plants_geom_local_idx\n  ON us_nuclear_power_plants\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/us_nuclear_power_plants/download -p /data/us_nuclear_power_plants/etl\nchmod -R 777 /data/us_nuclear_power_plants\ncd /data/us_nuclear_power_plants\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/us_nuclear_power_plants.json 'https://services7.arcgis.com/FGr1D95XCGALKXqM/arcgis/rest/services/ElectricPowerPlants/FeatureServer/6/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/us_nuclear_power_plants.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/us_nuclear_power_plants.json -nlt point -nln us_nuclear_power_plants\necho success: us_nuclear_power_plants.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE us_nuclear_power_plants\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE us_nuclear_power_plants DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'us_nuclear_power_plants',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE us_nuclear_power_plants\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX us_nuclear_power_plants_geom_local_idx\n  ON us_nuclear_power_plants\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n",
     "processor": "GDSC automation (see Process Step)",
     "point_of_contact_group": [
       {
@@ -104,7 +104,7 @@
     "collections": "vulnerability climate-change",
     "analytic_function": "gdsc_nearest_neighbor",
     "analytic_epsg": 2236,
-    "service_definition": "nuclear_power_plants.sd",
+    "service_definition": "API|arcgis|query",
     "derivative_url": "/data/us_nuclear_power_plants/",
     "sponsor_group": [
       {
@@ -129,14 +129,14 @@
     "download": "wget",
     "table_name": "us_nuclear_power_plants",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:28:47",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:28:48",
+  "_submission_time": "2026-12-01 23:03:54",
   "meta": {
-    "instanceID": "2a35c9f2-4e1e-466a-b18f-7709447606"
+    "instanceID": "9c4b0184-2c72-43d2-80d4-c619001992"
   }
 }

@@ -1,0 +1,18 @@
+#########
+# GDSC ETL is performed in two steps: shell script to ETL data into postgres
+# and then additional transformations with SQL in postGIS (if needed).
+####
+
+#########
+# Step 1 - bash script (pseudo code)
+####
+
+# create directory structure and move into it
+mkdir -p /data/mdc_soundscore_howloud/download -p /data/mdc_soundscore_howloud/etl
+chmod -R 777 /data/mdc_soundscore_howloud
+cd /data/mdc_soundscore_howloud
+
+# set update flag based on last update and update frequency
+do_update=0 if date() < last_update + update_frequency else do_update = 1
+
+

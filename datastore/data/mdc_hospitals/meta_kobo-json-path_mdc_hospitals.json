@@ -79,7 +79,7 @@
     "epsg": 4326,
     "extent": "ENVELOPE(-80.491432,-80.145337,25.970049,25.418943)",
     "lineage": "TBD",
-    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_hospitals/download -p /data/mdc_hospitals/etl\nchmod -R 777 /data/mdc_hospitals\ncd /data/mdc_hospitals\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_hospitals.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Hospital_gdb/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_hospitals.json -nlt point -nln mdc_hospitals\necho success: mdc_hospitals.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_hospitals\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_hospitals DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_hospitals',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE mdc_hospitals\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX mdc_hospitals_geom_local_idx\n  ON mdc_hospitals\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/mdc_hospitals/\nmkdir -p derived\n\n# Move into correct directory\ncd /data/mdc_hospitals/\n\n# Create pg_dump of table SQL in derivate directory on postgis.\npg_dump <postgres opts> -h gaia-db -t mdc_hospitals > derived/mdc_hospitals.sql\n\n# Create downloadable tarfile of SQL in derivative directory on postgis\nrm -f derived/mdc_hospitals.sql.tar.gz\ntar -czf derived/mdc_hospitals.sql.tar.gz meta_dcat_mdc_hospitals.json -C derived mdc_hospitals.sql\n\n",
+    "process_step": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_hospitals/download -p /data/mdc_hospitals/etl\nchmod -R 777 /data/mdc_hospitals\ncd /data/mdc_hospitals\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# download if update flag is set:\nif do_update == 1 then\nwget --retry-connrefused --waitretry=1 --read-timeout=20 --timeout=15 -t 10 -O download/mdc_hospitals.json 'https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/Hospital_gdb/FeatureServer/0/query?where=1%3D1&outFields=*&outSR=4326&f=json' 2>&1\n\n# replace column names Shape__Length and Shape__Area to avoid conflict when\n# providing as service on ArcServer.\nsed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_hospitals.json 2>&1\n\n# load into postGIS with:\nogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/mdc_hospitals.json -nlt point -nln mdc_hospitals\necho success: mdc_hospitals.json loaded with ogr2ogr\n\n\n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# remove duplicate points and make geometries valid:\nUPDATE mdc_hospitals\n  SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n\n# add local geometry column and reproject existing geometries into local EPSG:\nALTER TABLE mdc_hospitals DROP COLUMN IF EXISTS geom_local CASCADE;\nSELECT AddGeometryColumn (\n  'mdc_hospitals',\n  'geom_local', 2236, 'point', 2\n);\nUPDATE mdc_hospitals\n  SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,2236)));\nCREATE INDEX mdc_hospitals_geom_local_idx\n  ON mdc_hospitals\n  USING GIST (geom_local);\nNOTIFY pgrst, 'reload schema';\n# Move into corrrect directory and create derivative directory in data package on osgeo\ncd /data/mdc_hospitals/\nmkdir -p derived\n\n# Move into correct directory\ncd /data/mdc_hospitals/\n\n# Create pg_dump of table SQL in derivate directory on postgis.\npg_dump <postgres opts> -h gaia-db -t mdc_hospitals > derived/mdc_hospitals.sql\n\n# Create downloadable tarfile of SQL in derivative directory on postgis\nrm -f derived/mdc_hospitals.sql.tar.gz\ntar -czf derived/mdc_hospitals.sql.tar.gz meta_dcat_mdc_hospitals.json -C derived mdc_hospitals.sql\n\n",
     "processor": "GDSC automation (see Process Step)",
     "point_of_contact_group": [
       {
@@ -105,87 +105,73 @@
         "attribute_name": "objectid",
         "attribute_description": "Internal feature number",
         "attribute_source": "Esri",
-        "attribute_type": "int4",
-        "attribute_min_value": "1",
-        "attribute_max_value": "28"
+        "attribute_type": "oid"
       },
       {
         "attribute_name": "folio",
         "attribute_description": "Folio identifier",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "name",
         "attribute_description": "Name of hospital",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "address",
         "attribute_description": "Address",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "city",
         "attribute_description": "City",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "zipcode",
         "attribute_description": "Zipcode",
         "attribute_source": "MDC",
-        "attribute_type": "int4",
-        "attribute_min_value": "33012",
-        "attribute_max_value": "33189"
+        "attribute_type": "integer"
       },
       {
         "attribute_name": "phone",
         "attribute_description": "Phone number",
         "attribute_source": "MDC",
-        "attribute_type": "varchar"
+        "attribute_type": "string"
       },
       {
         "attribute_name": "bed",
         "attribute_description": "Amount of beds",
         "attribute_source": "MDC",
-        "attribute_type": "int4",
-        "attribute_min_value": "22",
-        "attribute_max_value": "1567"
+        "attribute_type": "integer"
       },
       {
         "attribute_name": "lat",
         "attribute_description": "Latitude",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_min_value": "25.41894",
-        "attribute_max_value": "25.97004"
+        "attribute_type": "double"
       },
       {
         "attribute_name": "lon",
         "attribute_description": "Longitude",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_min_value": "-80.49143",
-        "attribute_max_value": "-80.14533"
+        "attribute_type": "double"
       },
       {
         "attribute_name": "point_x",
         "attribute_description": "X-coordinate",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_min_value": "824021.246645246",
-        "attribute_max_value": "936959.246818662"
+        "attribute_type": "double"
       },
       {
         "attribute_name": "point_y",
         "attribute_description": "Y-coordinate",
         "attribute_source": "MDC",
-        "attribute_type": "float8",
-        "attribute_min_value": "394828.684794404",
-        "attribute_max_value": "595720.107485823"
+        "attribute_type": "double"
       }
     ]
   },
@@ -194,7 +180,7 @@
     "analytic_function": "gdsc_nearest_neighbor",
     "analytic_epsg": 2236,
     "thumbnail": "published",
-    "service_definition": "mdc_hospitals.sd",
+    "service_definition": "API|arcgis|query",
     "derivatives": "sql",
     "derivative_url": "/data/mdc_hospitals/",
     "sponsor_group": [
@@ -220,14 +206,14 @@
     "download": "wget",
     "table_name": "mdc_hospitals",
     "format": "json",
-    "up": "true",
+    "up": "false",
     "podid": "gaia-db",
     "last_updated": "2026-10-17 22:27:55",
     "update_frequency": "As Needed",
     "checksum": "TBD"
   },
-  "_submission_time": "2026-10-17 22:27:56",
+  "_submission_time": "2026-12-01 22:58:15",
   "meta": {
-    "instanceID": "4a6b5731-acf0-4f55-8401-8630715335"
+    "instanceID": "3df64e72-6bba-4272-abbb-7783293023"
   }
 }

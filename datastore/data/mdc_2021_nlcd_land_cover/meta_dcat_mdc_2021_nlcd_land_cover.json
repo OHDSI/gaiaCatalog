@@ -19,7 +19,7 @@
   "dcat:spatialResolutionInMeters": 30.0,
   "dct:conformsTo": "EPSG:4326",
   "dcat:bbox": "ENVELOPE(-130.23282801589895,-73.59459648889016,48.70739591304975,22.07673063066848)",
-  "prov:action": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_2021_nlcd_land_cover/download -p /data/mdc_2021_nlcd_land_cover/etl\nchmod -R 777 /data/mdc_2021_nlcd_land_cover\ncd /data/mdc_2021_nlcd_land_cover\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# load us_2021_nlcd_land_cover as dependency (see us_2021_nlcd_land_cover for details).\n\n# clip raster with geometry as:\n  gdalwarp -cutline PG:\"<postgres connection>\" -csql \"SELECT geom FROM fl_2022_tl_cousub WHERE countyfp='086'\" -crop_to_cutline -s_srs '+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs' -t_srs EPSG:4326 /data/us_2021_nlcd_land_cover/download/Annual_NLCD_LndCov_2021_CU_C1V1.tif download/mdc_2021_nlcd_land_cover.tif\n \n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# load raster into postGIS with:\n    raster2pgsql -s 4326 -d -C -I -t 56x56 mdc_2021_nlcd_land_cover.tif -F mdc_2021_nlcd_land_cover > load_raster.sql\npsql <connection options> < load_raster.sql\nrm load_raster.sql\n\n",
+  "prov:action": "#########\n# GDSC ETL is performed in two steps: shell script to ETL data into postgres\n# and then additional transformations with SQL in postGIS (if needed).\n####\n\n#########\n# Step 1 - bash script (pseudo code)\n####\n\n# create directory structure and move into it\nmkdir -p /data/mdc_2021_nlcd_land_cover/download -p /data/mdc_2021_nlcd_land_cover/etl\nchmod -R 777 /data/mdc_2021_nlcd_land_cover\ncd /data/mdc_2021_nlcd_land_cover\n\n# set update flag based on last update and update frequency\ndo_update=0 if date() < last_update + update_frequency else do_update = 1\n\n# load us_2021_nlcd_land_cover as dependency (see us_2021_nlcd_land_cover for details).\n\n# load fl_2022_tl_cousub as dependency (see fl_2022_tl_cousub for details).\n\n# clip raster with geometry as:\n  gdalwarp -cutline PG:\"<postgres connection>\" -csql \"SELECT geom FROM fl_2022_tl_cousub WHERE countyfp='086'\" -crop_to_cutline -s_srs '+proj=aea +lat_0=23 +lon_0=-96 +lat_1=29.5 +lat_2=45.5 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs' -t_srs EPSG:4326 /data/us_2021_nlcd_land_cover/download/Annual_NLCD_LndCov_2021_CU_C1V1.tif download/mdc_2021_nlcd_land_cover.tif\n \n#########\n# Step 2 - SQL script (pseudo code):\n####\n\n# load raster into postGIS with:\n    raster2pgsql -s 4326 -d -C -I -t 56x56 mdc_2021_nlcd_land_cover.tif -F mdc_2021_nlcd_land_cover > load_raster.sql\npsql <connection options> < load_raster.sql\nrm load_raster.sql\n\n",
   "prov:wasGeneratedBy": "GDSC automation (see Process Step)",
   "dcat:contactPoint": ["Timothy B. Norris", "tnorris@miami.edu"],
   "gdsc:attributes": ["lc;Classified land cover"],
@@ -31,10 +31,10 @@
   "dcat:downloadURL": "https://www.mrlc.gov/downloads/sciweb1/shared/mrlc/data-bundles/Annual_NLCD_LndCov_2021_CU_C1V1.zip",
   "gdsc:tablename": "mdc_2021_nlcd_land_cover",
   "dcat:qualifiedRelation": ["us_2021_nlcd_land_cover", "fl_2022_tl_cousub"],
-  "gdsc:up": "true",
+  "gdsc:up": "false",
   "gdsc:podID": "gaia-db",
   "dct:modified": "2026-10-17T22:26:25Z",
   "dct:accrualPeriodicity": "Never",
-  "gdsc:version": "2026-10-17T22:26:26Z",
+  "gdsc:version": "2026-12-01T22:47:02Z",
   "spdx:checksum": "TBD"
 }

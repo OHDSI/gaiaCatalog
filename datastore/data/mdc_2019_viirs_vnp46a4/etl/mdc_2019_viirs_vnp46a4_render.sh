@@ -6,7 +6,7 @@
 # Data source: https://ladsweb.modaps.eosdis.nasa.gov/api/v2/content/archives/VNP46A4.A2019001.h09v06.002.2025134123459.h5
 # Destination postGIS table: mdc_2019_viirs_vnp46a4
 #
-# Created by etl() on 2026-10-17 21:54:14
+# Created by etl() on 2026-12-01 22:36:24
 # Do not edit directly
 
 # create color raster

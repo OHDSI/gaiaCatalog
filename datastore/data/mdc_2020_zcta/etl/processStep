@@ -15,6 +15,10 @@ cd /data/mdc_2020_zcta
 # set update flag based on last update and update frequency
 do_update=0 if date() < last_update + update_frequency else do_update = 1
 
+# load us_2020_zcta as dependency (see us_2020_zcta for details).
+
+# load us_2020_county_tl as dependency (see us_2020_county_tl for details).
+
 # clip as per custom parameters
 psql -d $POSTGRES_DB -U $POSTGRES_USER -p $POSTGRES_PORT -h gaia-db -c "
 CREATE TABLE mdc_2020_zcta AS

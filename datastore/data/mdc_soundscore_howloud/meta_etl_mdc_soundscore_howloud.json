@@ -1,0 +1,20 @@
+{
+  "attributes": ["SoundScore\u2122;A Soundscore\u2122 rating is a number between 50 (very loud) and 100 (very quiet) that tells you how loud a location is due to environmental noise;HowLoud;int4;index"],
+  "color_ramp": "100 0 25 212 255\n  Calm 68 201 254 255\n  90 109 235 220 255\n  Active 205 255 162 255\n  80 219 247 145 255\n  Busy 246 85 84 255\n  65 249 114 113 255\n  60 255 158 158 255\n  55 254 205 205 255",
+  "tile_url": ["https://gdsc.idsc.miami.edu/rastertiles/mdc_soundscore_howloud/", "{z}/{x}/{y}.png", "leaflet.html"],
+  "tile_zoom": ["14", "18"],
+  "rights": "Proprietary",
+  "checksum": "TBD",
+  "extension": "png",
+  "file": ["mdc_soundscore_howloud"],
+  "format": "xyz",
+  "last_updated": "0001-01-01T00:00:00Z",
+  "podID": "gaia-db",
+  "source": "https://api.howloud.com/tiles/score/{z}/{x}/{y}.png?x-api-key=<HOWLOUD_API_KEY>",
+  "table": "mdc_soundscore_howloud",
+  "up": "true",
+  "update_frequency": "Never",
+  "epsg": "EPSG:3857",
+  "extent": "TBD",
+  "structure": "raster tiles"
+}

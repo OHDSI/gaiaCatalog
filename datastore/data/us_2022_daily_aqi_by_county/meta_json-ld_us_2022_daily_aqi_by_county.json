@@ -1,0 +1,286 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "schema": "https://schema.org/",
+    "@language": "en",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@type": "schema:Dataset",
+      "@id": "https://gdsc.idsc.miami.edu/detail/us_2022_daily_aqi_by_county",
+      "name": "2022 US EPA Daily AQI by County",
+      "description": "Each daily summary file contains data for every monitor (sampled parameter) in our database for each day. These files are separated by parameter (or parameter group) to make the sizes more manageable.\n  \n  This file will contain a daily summary record that is:\n  \n  1) The aggregate of all sub-daily measurements taken at the monitor.\n  \n  2) The single sample value if the monitor takes a single, daily sample (e.g., there is only one sample with a 24-hour duration). In this case, the mean and max daily sample will have the same value.\n  \n  The daily summary files contain (at least) one record for each monitor that reported data for the given day. There may be multiple records for the monitor if:\n  \n  There are calculated sample durations for the pollutant. For example, PM2.5 is sometimes reported as 1-hour samples and EPA calculates 24-hour averages.\n  \n  There are multiple standards for the pollutant (q.v. pollutant standards).\n  \n  There were exceptional events associated with some measurements that the monitoring agency has or may request be excluded from comparison to the standard.",
+      "url": "https://aqs.epa.gov/aqsweb/airdata/download_files.html",
+      "inLanguage": "en",
+      "datePublished": "2022-11-14",
+      "dateModified": "2026-12-02 19:18:27",
+      "creator": [
+        {
+          "@type": "Role",
+          "roleName": "creator",
+          "creator": {
+            "@type": "Organization",
+            "name": "US Environmental Protection Agency"
+          }
+        }
+      ],
+      "provider": {
+        "@type": "Organization",
+        "name": "US Environmental Protection Agency"
+      },
+      "spatialCoverage": {
+        "@type": "Place",
+        "name": "United States",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "name": "geonames",
+            "value": "6252001",
+            "url": "https://www.geonames.org/6252001"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "extent",
+            "value": "ENVELOPE(-159.36624,-65.618888,64.84593,17.955378)"
+          }
+        ]
+      },
+      "keywords": [
+        "EPA",
+        "particulate matter",
+        "PM 2.5",
+        "USA",
+        "daily",
+        "county"
+      ],
+      "includedInDataCatalog": [
+        {
+          "@type": "DataCatalog",
+          "@id": "https://gdsc.idsc.miami.edu",
+          "name": "Geospatial Digital Special Collections",
+          "url": "https://gdsc.idsc.miami.edu"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "climate-change",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=climate-change",
+          "url": "https://gdsc.idsc.miami.edu/?collection=climate-change"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "mdc-health-outcomes",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=mdc-health-outcomes",
+          "url": "https://gdsc.idsc.miami.edu/?collection=mdc-health-outcomes"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "vulnerability",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=vulnerability",
+          "url": "https://gdsc.idsc.miami.edu/?collection=vulnerability"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "ohdsi-gaia",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=ohdsi-gaia",
+          "url": "https://gdsc.idsc.miami.edu/?collection=ohdsi-gaia"
+        }
+      ],
+      "measurementTechnique": [
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Data Structure",
+          "termCode": "table",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "dataRepresentation",
+            "url": "https://gdsc.idsc.miami.edu/vocab/dataRepresentation"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "Data Processing Level",
+          "termCode": "observed",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "dataProcessingLevel",
+            "url": "https://gdsc.idsc.miami.edu/vocab/dataProcessingLevel"
+          }
+        }
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "Source distribution",
+          "contentUrl": "https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2022.zip",
+          "encodingFormat": "text/csv"
+        }
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "postgis_table",
+          "value": "us_2022_daily_aqi_by_county"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "kobo_record_id",
+          "value": "75"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "creator_type",
+          "value": "organization"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "process_step",
+          "value": "#########\n  # GDSC ETL is performed in two steps: shell script to ETL data into postgres\n  # and then additional transformations with SQL in postGIS (if needed).\n  ####\n  \n  #########\n  # Step 1 - bash script (pseudo code)\n  ####\n  \n  # create directory structure and move into it\n  mkdir -p /data/us_2022_daily_aqi_by_county/download -p /data/us_2022_daily_aqi_by_county/etl\n  chmod -R 777 /data/us_2022_daily_aqi_by_county\n  cd /data/us_2022_daily_aqi_by_county\n  \n  # set update flag based on last update and update frequency\n  do_update=0 if date() < last_update + update_frequency else do_update = 1\n  \n  # download if update flag is set:\n  if do_update == 1 then\n  OPENSSL_CONF=/openssl/openssl.conf curl -o download/us_2022_daily_aqi_by_county.zip 'https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2022.zip' 2>&1\n  \n  # unzip to download directory if update flag is set\n  if do_update == 1 then\n  unzip -o download/us_2022_daily_aqi_by_county.zip -d download && rm download/us_2022_daily_aqi_by_county.zip 2>&1\n  \n  # remove spaces, periods, and leading numerical digits in column headers (if needed)\n    if (head -n 1 download/daily_aqi_by_county_2022.csv | grep -qE '\\s|\\.|\\\"[0-9]'); then\n      sed -i '1s/ /_/g; 1s/\\.//g; 1s/\\\"\\([0-9]\\)/\\\"n\\1/g' download/daily_aqi_by_county_2022.csv 2>&1\n    fi\n  \n  # load into postGIS with:\n  ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/daily_aqi_by_county_2022.csv -nln us_2022_daily_aqi_by_county\n  echo success: daily_aqi_by_county_2022.csv loaded with ogr2ogr"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "processor",
+          "value": "GDSC automation (see Process Step)"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "cartography_label_field",
+          "value": "county_name"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "cartography_value_field",
+          "value": "aqi,category,defining_parameter"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "analytic_function",
+          "value": "gdsc_nearest_neighbor"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "download_method",
+          "value": "curl"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "source_file",
+          "value": "{'etl_group/file_name_group/file_inside_archive': 'daily_aqi_by_county_2022', 'etl_group/file_name_group/file_name_value': 'us_2022_daily_aqi_by_county'}"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "podid",
+          "value": "gaia-db"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "up",
+          "value": "true"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "serviceDefinition",
+          "value": "wget|UnsafeLegacyRenegotiation"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivativeUrl",
+          "value": "/data/us_2022_daily_aqi_by_county/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "pointOfContact",
+          "value": "{'iso_group/point_of_contact_group/contact_affiliation': 'University of Miami Libraries, Frost Institute for Data Science and Computing', 'iso_group/point_of_contact_group/contact_affiliation_identifier': 'https://ror.org/02dgjyy92', 'iso_group/point_of_contact_group/contact_affiliation_schema': 'ror', 'iso_group/point_of_contact_group/contact_affiliation_schema_uri': 'https://ror.org/', 'iso_group/point_of_contact_group/contact_email': 'tnorris@miami.edu', 'iso_group/point_of_contact_group/contact_first_name': 'Timothy', 'iso_group/point_of_contact_group/contact_identifier': 'https://orcid.org/0000-0002-0898-3027', 'iso_group/point_of_contact_group/contact_identifier_schema': 'orcid', 'iso_group/point_of_contact_group/contact_identifier_schema_uri': 'https://orcid.org/', 'iso_group/point_of_contact_group/contact_last_name': 'Norris', 'iso_group/point_of_contact_group/contact_name': 'Timothy B. Norris'}"
+        }
+      ],
+      "dct:accrualPeriodicity": "As Needed",
+      "variableMeasured": [
+        {
+          "@type": "PropertyValue",
+          "name": "state_name",
+          "description": "The name of the state where the monitoring site is located.",
+          "qudt:dataType": "xsd:varchar"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "county_name",
+          "description": "The name of the county where the monitoring site is located.",
+          "qudt:dataType": "xsd:varchar"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "state_code",
+          "description": "The FIPS code of the state in which the monitor resides.",
+          "qudt:dataType": "xsd:varchar"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "county_code",
+          "description": "The FIPS code of the county in which the monitor resides.",
+          "qudt:dataType": "xsd:varchar"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "date",
+          "description": "The date of the observation.",
+          "qudt:dataType": "xsd:varchar"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "aqi",
+          "description": "The Air Quality Index for the day for the pollutant, if applicable.",
+          "qudt:dataType": "xsd:varchar",
+          "unitText": "AQI index"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "category",
+          "description": "The categorical ranking of the AQI (good, moderate, unhealthy, very unhealthy, hazardous)",
+          "qudt:dataType": "xsd:varchar",
+          "unitText": "AQI category"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "defining_parameter",
+          "description": "The parameter measured that was was the main pollutant used to calculate the AQI",
+          "qudt:dataType": "xsd:varchar",
+          "unitText": "pollutant"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "defining-site",
+          "description": "The site where the defining parameter was measured",
+          "qudt:dataType": "xsd:varchar",
+          "unitText": "uuid"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "number_of_sites_reporting",
+          "description": "The number of sites reporting in the county for the day the measurement was taken",
+          "qudt:dataType": "xsd:varchar"
+        }
+      ],
+      "isAccessibleForFree": false,
+      "usageInfo": "Unless otherwise specified, all data produced by the U.S EPA is by default in the public domain and is not subject to domestic copyright protection under 17 U.S.C. \u00a7 105 . More details on the U.S. Public Domain license are available here:\u00a0\n  \n  http://www.usa.gov/publicdomain/label/1.0/\u00a0\n  \n  Additionally, please be advised that although these data have been processed successfully on a computer system at the U.S. EPA, no warranty expressed or implied is made regarding the accuracy or utility of the data on any other system or for general or scientific purposes, nor shall the act of distribution constitute any such warranty.",
+      "dct:provenance": "direct from source\n  \n  For the AQS parameter code 88101 \u2013 PM2.5 at local conditions, only report those data validated from Federal Reference Methods, Federal Equivalent Methods, or other methods that are to be used in making NAAQS decisions. For instance, Approved Regional Methods may become part of a future PM2.5 monitoring network to meet multiple monitoring objectives, including NAAQS decisions. Note: at this time only filter-based FRM and FEMs will use parameter code 88101.\n  \n  More information at: https://www.epa.gov/aqs/aqs-memos-technical-note-reporting-pm25-continuous-monitoring-and-speciation-data-air-quality",
+      "additionalType": "Vector Dataset",
+      "isRelatedTo": [
+        "us_2020_census_county_fips",
+        "us_2022_county_tl"
+      ],
+      "funder": [
+        {
+          "@type": "Organization",
+          "name": "IDSC",
+          "url": "https://idsc.miami.edu"
+        },
+        {
+          "@type": "Organization",
+          "name": "Library",
+          "url": "https://www.library.miami.edu"
+        }
+      ],
+      "disambiguatingDescription": "The data were generated as part of work covered by an approved Quality Assurance Project Plan (QAPP) or equivalent quality controls. It is strongly recommended that careful attention be paid to the contents of the metadata file associated with these data to evaluate data set limitations, restrictions or intended use. The U.S. EPA shall not be held liable for improper or incorrect use of the data.\n  \n  Datasets hosted outside of epa.gov\n  \n  EPA has relinquished control of the information and no longer has responsibility to protect the integrity, confidentiality or availability of the information. Any reference to specific commercial products, processes, or services by service mark, trademark, manufacturer, or otherwise, does not constitute or imply their endorsement, recommendation or favoring by EPA. The EPA seal and logo shall not be used in any manner to imply endorsement of any commercial product or activity by EPA or the United States Government."
+    }
+  ]
+}

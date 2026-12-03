@@ -429,6 +429,7 @@
   },
   "collection_group": {
     "collections": "aphrc",
+    "service_definition": "\u00a0",
     "derivative_url": "/data/kenya_ppd_survey_2014/"
   },
   "etl_group": {
@@ -444,11 +445,11 @@
     "format": "csv",
     "up": "false",
     "podid": "gaia-db",
-    "last_updated": "not known",
+    "last_updated": "2026-10-11 11:12:39",
     "update_frequency": "As Needed"
   },
-  "_submission_time": "2026-10-09 23:51:27",
+  "_submission_time": "2026-12-01 22:21:13",
   "meta": {
-    "instanceID": "4865bb7c-5dc1-4d10-979a-f9817473896"
+    "instanceID": "3b973ce4-f57c-4c53-baaa-1232474608"
   }
 }

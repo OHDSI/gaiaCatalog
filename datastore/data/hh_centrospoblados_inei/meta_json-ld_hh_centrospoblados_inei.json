@@ -1,0 +1,327 @@
+{
+  "@context": {
+    "@vocab": "https://schema.org/",
+    "schema": "https://schema.org/",
+    "@language": "en",
+    "dct": "http://purl.org/dc/terms/"
+  },
+  "@graph": [
+    {
+      "@type": "schema:Dataset",
+      "@id": "https://gdsc.idsc.miami.edu/detail/hh_centrospoblados_inei",
+      "name": "Centros Poblados Huayhuash (INEI)",
+      "description": "Centros Poblados de Huayuhash",
+      "url": "https://arcgis4.inei.gob.pe:6443/arcgis/rest/services/VISOR_DE_MAPAS/VISOR_DE_INDICADOR_GEOESPACIAL_A/MapServer/0",
+      "inLanguage": "es",
+      "dateModified": "2026-12-02 19:18:48",
+      "creator": [
+        {
+          "@type": "Role",
+          "roleName": "creator",
+          "creator": {
+            "@type": "Organization",
+            "name": "INEI"
+          }
+        }
+      ],
+      "provider": {
+        "@type": "Organization",
+        "name": "INEI"
+      },
+      "spatialCoverage": {
+        "@type": "Place",
+        "name": "Per\u00fa",
+        "additionalProperty": [
+          {
+            "@type": "PropertyValue",
+            "name": "geonames",
+            "value": "3932488",
+            "url": "https://www.geonames.org/3932488"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "Spatial Reference System",
+            "value": "http://www.opengis.net/def/crs/EPSG/0/4326"
+          },
+          {
+            "@type": "PropertyValue",
+            "name": "extent",
+            "value": "ENVELOPE(-77.33,-76.55,-9.8,-10.7)"
+          }
+        ]
+      },
+      "keywords": [
+        "Huayhuash",
+        "Per\u00fa",
+        " Centros poblados"
+      ],
+      "includedInDataCatalog": [
+        {
+          "@type": "DataCatalog",
+          "@id": "https://gdsc.idsc.miami.edu",
+          "name": "Geospatial Digital Special Collections",
+          "url": "https://gdsc.idsc.miami.edu"
+        },
+        {
+          "@type": "DataCatalog",
+          "name": "hh-conservacion",
+          "@id": "https://gdsc.idsc.miami.edu/?collection=hh-conservacion",
+          "url": "https://gdsc.idsc.miami.edu/?collection=hh-conservacion"
+        }
+      ],
+      "measurementTechnique": [
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Data Structure",
+          "termCode": "vector",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "dataRepresentation",
+            "url": "https://gdsc.idsc.miami.edu/vocab/dataRepresentation"
+          }
+        },
+        {
+          "@type": "DefinedTerm",
+          "name": "GIS Vector Geometry",
+          "termCode": "point",
+          "inDefinedTermSet": {
+            "@type": "DefinedTermSet",
+            "name": "vectorGeometry",
+            "url": "https://gdsc.idsc.miami.edu/vocab/vectorGeometry"
+          }
+        }
+      ],
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "name": "Source distribution",
+          "contentUrl": "https://maps.inei.gob.pe/T10Limites/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=T10Limites:ig_cpoblado&OUTPUTFORMAT=application/json&bbox=-77.33,-10.7,-76.55,-9.8,EPSG:4326",
+          "encodingFormat": "application/json"
+        }
+      ],
+      "additionalProperty": [
+        {
+          "@type": "PropertyValue",
+          "name": "postgis_table",
+          "value": "hh_centrospoblados_inei"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "kobo_record_id",
+          "value": "162"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "process_step",
+          "value": "#########\n  # GDSC ETL is performed in two steps: shell script to ETL data into postgres\n  # and then additional transformations with SQL in postGIS (if needed).\n  ####\n  \n  #########\n  # Step 1 - bash script (pseudo code)\n  ####\n  \n  # create directory structure and move into it\n  mkdir -p /data/hh_centrospoblados_inei/download -p /data/hh_centrospoblados_inei/etl\n  chmod -R 777 /data/hh_centrospoblados_inei\n  cd /data/hh_centrospoblados_inei\n  \n  # set update flag based on last update and update frequency\n  do_update=0 if date() < last_update + update_frequency else do_update = 1\n  \n  # download if update flag is set:\n  if do_update == 1 then\n  curl -k -o download/hh_centrospoblados_inei.json 'https://maps.inei.gob.pe/T10Limites/ows?service=WFS&version=2.0.0&request=GetFeature&typeName=T10Limites:ig_cpoblado&OUTPUTFORMAT=application/json&bbox=-77.33,-10.7,-76.55,-9.8,EPSG:4326' 2>&1\n  \n  # replace column names Shape__Length and Shape__Area to avoid conflict when\n  # providing as service on ArcServer.\n  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/hh_centrospoblados_inei.json 2>&1\n  \n  # load into postGIS with:\n  ogr2ogr -lco GEOMETRY_NAME=geom -f PostgreSQL PG:\"<postgres connection>\" download/hh_centrospoblados_inei.json -nlt point -nln hh_centrospoblados_inei\n  echo success: hh_centrospoblados_inei.json loaded with ogr2ogr\n  \n  \n  #########\n  # Step 2 - SQL script (pseudo code):\n  ####\n  \n  # remove duplicate points and make geometries valid:\n  UPDATE hh_centrospoblados_inei\n    SET geom=ST_MakeValid(ST_RemoveRepeatedPoints(geom));\n  \n  # add local geometry column and reproject existing geometries into local EPSG:\n  ALTER TABLE hh_centrospoblados_inei DROP COLUMN IF EXISTS geom_local CASCADE;\n  SELECT AddGeometryColumn (\n    'hh_centrospoblados_inei',\n    'geom_local', 5387, 'point', 2\n  );\n  UPDATE hh_centrospoblados_inei\n    SET geom_local=ST_MakeValid(ST_RemoveRepeatedPoints(ST_Transform(geom,5387)));\n  CREATE INDEX hh_centrospoblados_inei_geom_local_idx\n    ON hh_centrospoblados_inei\n    USING GIST (geom_local);\n  NOTIFY pgrst, 'reload schema';\n  # Move into corrrect directory and create derivative directory in data package on osgeo\n  cd /data/hh_centrospoblados_inei/\n  mkdir -p derived\n  \n  # Create shapefile of table in derivate directory on osgeo \n  ogr2ogr -f \"ESRI Shapefile\" -overwrite derived/hh_centrospoblados_inei.shp PG:\"<postgres connection>\" hh_centrospoblados_inei\n  \n  # Create downloadable tarfile of shp in derivative directory on osgeo\n  rm -f derived/hh_centrospoblados_inei.shp.tar.gz\n  tar -czf derived/hh_centrospoblados_inei.shp.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.shp hh_centrospoblados_inei.prj hh_centrospoblados_inei.shx hh_centrospoblados_inei.dbf\n  \n  # Create gpkg of table in derivate directory on osgeo \n  rm -f derived/hh_centrospoblados_inei.gpkg\n  ogr2ogr -f GPKG -overwrite derived/hh_centrospoblados_inei.gpkg PG:\"<postgres connection>\" -select \"objectid,shape,ubigeo,codccpp,latitud,longitud,altitud,poblacion,idccpp,nombccpp,area,nombdep,nombprov,nombdist,totalviv,codvraem,nomdist,nomprov,nomdep,ceco_1001,ceco_1002,ceco_1301,viv_1002,viv_1004,viv_1012,viv_1018,viv_1302,viv_1304,geom\" hh_centrospoblados_inei\n  \n  # Create downloadable tarfile of gpkg in derivative directory on osgeo\n  rm -f derived/hh_centrospoblados_inei.gpkg.tar.gz\n  tar -czf derived/hh_centrospoblados_inei.gpkg.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.gpkg\n  \n  # Create geojson of table in derivate directory on osgeo \n  rm -f derived/hh_centrospoblados_inei.json\n  ogr2ogr -f GeoJSON -overwrite derived/hh_centrospoblados_inei.json PG:\"<postgres connection>\" -select \"objectid,shape,ubigeo,codccpp,latitud,longitud,altitud,poblacion,idccpp,nombccpp,area,nombdep,nombprov,nombdist,totalviv,codvraem,nomdist,nomprov,nomdep,ceco_1001,ceco_1002,ceco_1301,viv_1002,viv_1004,viv_1012,viv_1018,viv_1302,viv_1304,geom\" hh_centrospoblados_inei\n  \n  # Create downloadable tarfile of geojson in derivative directory on osgeo\n  rm -f derived/hh_centrospoblados_inei.geojson.tar.gz\n  tar -czf derived/hh_centrospoblados_inei.geojson.tar.gz meta_dcat_hh_centrospoblados_inei.json -C derived hh_centrospoblados_inei.json\n  \n  # Move into correct directory\n  cd /data/hh_centrospoblados_inei/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "processor",
+          "value": "GDSC automation (see Process Step)"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "cartography_value_field",
+          "value": "objectid"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "Spatial Reference System",
+          "value": "http://www.opengis.net/def/crs/EPSG/0/5387"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivatives",
+          "value": "shp geojson gpkg"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "download_method",
+          "value": "curl"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "source_file",
+          "value": "{'etl_group/file_name_group/file_name_value': 'hh_centrospoblados_inei'}"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "podid",
+          "value": "gaia-db"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "up",
+          "value": "true"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "serviceDefinition",
+          "value": "API|arcgis|query"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "derivativeUrl",
+          "value": "/data/hh_centrospoblados_inei/"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "etlParameters",
+          "value": "-k"
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "pointOfContact",
+          "value": "{'iso_group/point_of_contact_group/contact_affiliation': 'University of Miami Libraries, Frost Institute for Data Science and Computing', 'iso_group/point_of_contact_group/contact_affiliation_identifier': 'https://ror.org/02dgjyy92', 'iso_group/point_of_contact_group/contact_affiliation_schema': 'ror', 'iso_group/point_of_contact_group/contact_affiliation_schema_uri': 'https://ror.org/', 'iso_group/point_of_contact_group/contact_email': 'tnorris@miami.edu', 'iso_group/point_of_contact_group/contact_first_name': 'Timothy', 'iso_group/point_of_contact_group/contact_identifier': 'https://orcid.org/0000-0002-0898-3027', 'iso_group/point_of_contact_group/contact_identifier_schema': 'orcid', 'iso_group/point_of_contact_group/contact_identifier_schema_uri': 'https://orcid.org/', 'iso_group/point_of_contact_group/contact_last_name': 'Norris', 'iso_group/point_of_contact_group/contact_name': 'Timothy B. Norris'}"
+        }
+      ],
+      "dct:accrualPeriodicity": "As Needed",
+      "variableMeasured": [
+        {
+          "@type": "PropertyValue",
+          "name": "objectid",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "shape",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "ubigeo",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "codccpp",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "latitud",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "longitud",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "altitud",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "poblacion",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "idccpp",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "nombccpp",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "area",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "nombdep",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "nombprov",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "nombdist",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "totalviv",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "codvraem",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "nomdist",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "nomprov",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "nomdep",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "ceco_1001",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "ceco_1002",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "ceco_1301",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "viv_1002",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "viv_1004",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "viv_1012",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "viv_1018",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "viv_1302",
+          "description": ""
+        },
+        {
+          "@type": "PropertyValue",
+          "name": "viv_1304",
+          "description": ""
+        }
+      ],
+      "isAccessibleForFree": false,
+      "dct:provenance": "INEI",
+      "additionalType": "Vector Dataset"
+    }
+  ]
+}

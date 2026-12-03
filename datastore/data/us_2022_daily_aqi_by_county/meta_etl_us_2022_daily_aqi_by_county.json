@@ -1,0 +1,19 @@
+{
+  "rights": "Public Domain",
+  "structure": "table",
+  "extent": "ENVELOPE(-159.36624,-65.618888,64.84593,17.955378)",
+  "fields": ["aqi,category,defining_parameter"],
+  "attributes": ["state_name;The name of the state where the monitoring site is located.;;varchar;;;;", "county_name;The name of the county where the monitoring site is located.;;varchar;;;;", "state_code;The FIPS code of the state in which the monitor resides.;;varchar;;;;", "county_code;The FIPS code of the county in which the monitor resides.;;varchar;;;;", "date;The date of the observation.;;varchar;;;;", "aqi;The Air Quality Index for the day for the pollutant, if applicable.;;varchar;AQI index;;;", "category;The categorical ranking of the AQI (good, moderate, unhealthy, very unhealthy, hazardous);;varchar;AQI category;;;", "defining_parameter;The parameter measured that was was the main pollutant used to calculate the AQI;;varchar;pollutant;;;", "defining-site;The site where the defining parameter was measured;;varchar;uuid", "number_of_sites_reporting;The number of sites reporting in the county for the day the measurement was taken;;varchar;;;;"],
+  "service": ["wget", "UnsafeLegacyRenegotiation"],
+  "source": "https://aqs.epa.gov/aqsweb/airdata/daily_aqi_by_county_2022.zip",
+  "file": ["us_2022_daily_aqi_by_county", "daily_aqi_by_county_2022"],
+  "extension": "zip",
+  "download": "curl",
+  "table": "us_2022_daily_aqi_by_county",
+  "format": "csv",
+  "up": "true",
+  "podID": "gaia-db",
+  "last_updated": "2026-12-02T19:18:27Z",
+  "update_frequency": "As Needed",
+  "checksum": "TBD"
+}

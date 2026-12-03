@@ -6,7 +6,7 @@
 # Data source: https://services.arcgis.com/8Pc9XBTAsYuxx9Ny/arcgis/rest/services/CountyParkBoundaries_PROS_View_for_ALWAYS_ON/FeatureServer/1/query?outFields=*&where=1%3D1&spatialRefId=4326&f=geojson
 # Destination postGIS table: mdc_county_park_boundaries
 #
-# Created by etl() on 2026-10-09 22:52:51
+# Created by etl() on 2026-12-01 22:58:06
 # Do not edit directly
 
 # set credentials from postgres defaults and secret files
@@ -53,6 +53,7 @@ if [[ $do_update = 1 ]]; then
     ((attempts++))
     if (( attempts > 3 )); then echo $?; break; fi
   done
+  sed -i 's/Shape__Length/shape_length/gI; s/Shape__Area/shape_area/gI' download/mdc_county_park_boundaries.geojson 2>&1
   # record download datestamp
   echo $(date '+%F %T') > datestamp
 fi

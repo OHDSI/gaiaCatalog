@@ -6,7 +6,7 @@
 # Data source: https://www.mrlc.gov/downloads/sciweb1/shared/mrlc/data-bundles/Annual_NLCD_FctImp_2021_CU_C1V1.zip
 # Destination postGIS table: mdc_2021_nlcd_impervious_surfaces
 #
-# Created by etl() on 2026-10-17 21:25:51
+# Created by etl() on 2026-12-01 22:46:55
 # Do not edit directly
 
 # create color raster
