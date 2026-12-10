@@ -33,6 +33,14 @@
   },
   "gaia:geometryType": "point",
   "gaia:labelColumn": "name",
+  "gaia:geomSpec": {
+    "distinct": false,
+    "select": {
+      "geom_source_value": {"column": "objectid"},
+      "geom_source_coding": {"constant": "mdc_hospitals objectid"},
+      "geom_name": {"column": "name"}
+    }
+  },
   "gaia:validity": {
     "gaia:static": true
   },

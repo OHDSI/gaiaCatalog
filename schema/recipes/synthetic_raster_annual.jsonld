@@ -59,7 +59,7 @@
       "cdif:role": "Measure",
       "cdif:physicalDataType": "float32",
       "schema:unitCode": "http://qudt.org/vocab/unit/MicroGM-PER-M3",
-      "cdi:nullSequence": -9999,
+      "gaia:missing": ["-9999"],
       "gaia:band": 1
     }
   ],

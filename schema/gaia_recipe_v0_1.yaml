@@ -1,3 +1,6 @@
+# Ported to state what schema i states (recipes-work/schema/exp-2026-11-21i): the v1 load logic (geomSpec, attrSpec, read, mapSpec),
+# the terms added and removed since the prototype, and the rules. Three things the generator cannot write are carried by YAML
+# annotations and list_elements_unique and added by architecture/defs/build_recipe_schema.py.
 id: https://w3id.org/ohdsi/gaia/recipe/0.1
 name: gaia_recipe_v0_1
 title: Gaia recipe profile, draft v0.1 (hybrid)
@@ -53,9 +56,19 @@ types:
     typeof: string
     description: The table id of a recipe (the folder name in datastore/data).
     pattern: '^[a-z0-9_]+$'
-  ColumnName:
+  NonEmptyString:
     typeof: string
-    pattern: '^\S+$'
+    description: Text of at least one character (schema i minLength 1, written as a pattern because LinkML has no minimum length).
+    pattern: '^[\s\S]+$'
+  DateStart:
+    typeof: string
+    description: Text that starts with a date, YYYY-MM-DD (schema:dateModified of the recipe).
+    pattern: '^\d{4}-\d{2}-\d{2}'
+  V1DatePattern:
+    typeof: string
+    description: >-
+      How a date is written in the source, from a closed set of tokens: YYYY, YY, MM (month number), MON (English month abbreviation, any case), DD, M (month, one or two digits, no padding), D (day, one or two digits, no padding), and the separators - / . space _. Examples: YYYYMMDD, DDMONYYYY, MM/DD/YYYY, M/D/YYYY, YYYYMM (a month, read as the whole month). The earlier values YYYY, MM, DD, YYYYMMDD stay valid. A pattern holds each of year (YYYY or YY), month (MM, M or MON) and day (DD or D) at most once; DDMMMYYYY is not valid (MMM would read as MM and M). A pattern may end with one * (only at the end, only once): everything after the date is ignored, so YYYY-MM-DD* reads "1979-05-30 00:00:00". There are no time tokens.
+    pattern: '^(?!(?:[^Y]*Y){5})(?!.*Y[^Y]+Y)(?!(?:[^D]*D){3})(?!.*D[^D]+D)(?!.*MON.*MON)(?!.*MON.*M(?!ON))(?!.*M(?!ON).*MON)(?!(?:.*M(?!ON)){3})(?!.*M(?!ON)[^M]+M(?!ON))(?:YYYY|YY|MON|MM|DD|M|D|[-/. _])+\*?$'
   CredentialName:
     typeof: string
     description: The NAME of a credential (a secret file or variable), never its value.
@@ -63,6 +76,9 @@ types:
   Sha256:
     typeof: string
     pattern: '^sha256:[0-9a-f]{64}$'
+  Sha256Hex:
+    typeof: string
+    pattern: '^[0-9a-f]{64}$'
 
 enums:
   RepresentationEnum:
@@ -70,12 +86,15 @@ enums:
       vector:
       raster:
       table:
+      mapping:
   GeometryTypeEnum:
     permissible_values:
       point:
       multipoint:
       multilinestring:
       multipolygon:
+      polygon:
+      linestring:
   RoleEnum:
     description: Variable role. Names as used in the review's CDIF record; check against the CDIF 2.0 vocabulary.
     permissible_values:
@@ -98,10 +117,6 @@ enums:
       api_query:
       arcgis_featureserver:
       manual:
-  TransformEngineEnum:
-    permissible_values:
-      ogr2ogr_sqlite:
-      sql:
   DerivationMethodEnum:
     permissible_values:
       subset:
@@ -165,13 +180,16 @@ slots:
   version:
     alias: 'schema:version'
     slot_uri: schema:version
-    range: IsoDate
+    range: NonEmptyString
+    description: The publisher's version, as text. schema:dateModified is the recipe's own date.
   license:
     alias: 'schema:license'
     slot_uri: schema:license
-    range: uri
+    range: string
     multivalued: true
     minimum_cardinality: 1
+    description: >-
+      Licence URI, or the publisher's terms as text when there is no URI. Optional in the recipe: a source with no stated licence is recorded as such in facts.json.
   crs:
     alias: 'geosparql:crs'
     slot_uri: geosparql:crs
@@ -201,9 +219,49 @@ slots:
     multivalued: true
     inlined_as_list: true
     minimum_cardinality: 1
+    description: >-
+      The profiles the record conforms to. The recipe format marker is authored. The CDIF entries are not authored: tools/stamp_conformance.py adds them when the recipe validates against CDIF 2.0 and removes them when it does not.
   update_frequency:
     alias: 'gaia:updateFrequency'
-    range: UpdateFrequencyEnum
+    range: string
+    description: >-
+      How often the publisher updates the source, in the publisher's words or one of: never, annual, monthly, as_needed. Optional: not needed to load.
+  date_modified:
+    alias: 'schema:dateModified'
+    slot_uri: schema:dateModified
+    range: DateStart
+  record_date_modified:
+    alias: 'schema:dateModified'
+    slot_uri: schema:dateModified
+    range: string
+  url_of_source:
+    alias: 'schema:url'
+    slot_uri: schema:url
+    range: string
+  about:
+    alias: 'schema:about'
+    slot_uri: schema:about
+    range: IriRef
+  additional_type:
+    alias: 'schema:additionalType'
+    slot_uri: schema:additionalType
+    range: IriRef
+    multivalued: true
+    inlined_as_list: true
+  publisher:
+    alias: 'schema:publisher'
+    slot_uri: schema:publisher
+    range: Publisher
+    description: >-
+      The publisher as CDIF 2.0 expects it (its Organization definition: @type is a list that contains schema:Organization, and schema:name or schema:identifier is present). Here the name is required.
+  conditions_of_access:
+    alias: 'schema:conditionsOfAccess'
+    slot_uri: schema:conditionsOfAccess
+    range: NonEmptyString
+    multivalued: true
+    minimum_cardinality: 1
+    description: >-
+      The publisher's access terms as text (a list of texts, as schema:license is, because CDIF 2.0 types the term as an array), when there is no licence address. Optional. Written from the inventory or from facts.json by tools/fill_licence.py, with the evidence address kept in facts.json.
 
   # --- layer 2: variables (CDIF data description)
   variable_measured:
@@ -239,11 +297,27 @@ slots:
     alias: 'schema:maxValue'
     slot_uri: schema:maxValue
     range: float
-  nodata:
-    alias: 'cdi:nullSequence'
-    slot_uri: cdi:nullSequence
-    range: Any
-    description: Sentinel value for a missing value, per variable.
+  missing:
+    alias: 'gaia:missing'
+    range: string
+    multivalued: true
+    minimum_cardinality: 1
+    description: >-
+      The strings that mean "no value" for this variable. At least one. Exported as cdi:nullSequence in the catalog record (export not built).
+  attr_spec:
+    alias: 'gaia:attrSpec'
+    range: V1AttrSpec
+  attaches_to:
+    alias: 'gaia:attachesTo'
+    range: RecipeId
+    multivalued: true
+    minimum_cardinality: 1
+    list_elements_unique: true
+    description: >-
+      The source ids this variable depends on for geometry (a list, because a derivation joins several). A plain load joins to one of them: the only entry, or join.to.
+  date_format:
+    alias: 'gaia:dateFormat'
+    range: V1DatePattern
   has_primary_key:
     alias: 'cdif:hasPrimaryKey'
     slot_uri: cdif:hasPrimaryKey
@@ -311,6 +385,10 @@ slots:
   period:
     alias: 'gaia:period'
     range: PeriodValidity
+  sha256:
+    alias: 'gaia:sha256'
+    range: Sha256Hex
+    description: SHA-256 of the file as published. Stated in the recipe beside the address; not part of the load logic.
   checksum:
     alias: 'spdx:checksum'
     slot_uri: spdx:checksum
@@ -340,19 +418,28 @@ slots:
     range: GeometryTypeEnum
   label_column:
     alias: 'gaia:labelColumn'
-    range: ColumnName
-  joins_to:
-    alias: 'gaia:joinsTo'
-    range: JoinsTo
-  table:
-    alias: 'gaia:table'
-    range: RecipeId
-  join_key:
-    alias: 'gaia:joinKey'
-    range: ColumnName
-  target_key:
-    alias: 'gaia:targetKey'
-    range: ColumnName
+    range: string
+  geom_spec:
+    alias: 'gaia:geomSpec'
+    range: V1GeomSpec
+  read:
+    alias: 'gaia:read'
+    range: V1Read
+  place_key:
+    alias: 'gaia:placeKey'
+    range: PlaceKey
+  boundary_level:
+    alias: 'gaia:boundaryLevel'
+    range: NonEmptyString
+    description: The administrative or statistical level the boundaries stand for, as text.
+  map_spec:
+    alias: 'gaia:mapSpec'
+    range: MapSpec
+  crs_assumed:
+    alias: 'gaia:crsAssumed'
+    range: boolean
+    description: >-
+      True when the publisher states no datum for a longitude and latitude pair in a table (CSV, xlsx, a table in a database) and geosparql:crs EPSG:4326 is an assumption, not a statement. Allowed only when geosparql:crs is EPSG:4326 and the geometry is built with point_from (rule below, and tools/check_cross_i.py). A file that declares its own CRS never carries it. Absent means the CRS is stated.
   retrieval:
     alias: 'gaia:retrieval'
     range: Retrieval
@@ -364,16 +451,10 @@ slots:
   credential:
     alias: 'gaia:credential'
     range: CredentialName
-  transform:
-    alias: 'gaia:transform'
-    range: Transform
-  engine:
-    alias: 'gaia:engine'
-    range: TransformEngineEnum
-  reason:
-    alias: 'gaia:reason'
-  script:
-    alias: 'gaia:script'
+  prior_versions_available:
+    alias: 'gaia:priorVersionsAvailable'
+    range: boolean
+    description: Whether the source can return an earlier version of the file.
   derivation:
     alias: 'gaia:derivation'
     range: Derivation
@@ -386,6 +467,239 @@ slots:
     alias: 'gaia:parameters'
     range: Any
 
+  # --- v1 load logic (schema i): geometry load, attribute load, file reading, mapping
+  # Pieces. Every destination column is given by exactly one of seven closed forms (PieceColumn, PieceConstant, PieceKey,
+  # PiecePointFrom, PieceMap, PieceFirstPresent, PieceFallback). The choice is written once (the first slot below) and reused by an anchor.
+  # The choice of forms is written once, as a YAML anchor, and reused by each slot (LinkML does not inherit any_of/exactly_one_of through is_a).
+  geom_name:
+    alias: geom_name
+    range: Any
+    exactly_one_of: &piece_forms
+      - range: PieceColumn
+      - range: PieceConstant
+      - range: PieceKey
+      - range: PiecePointFrom
+      - range: PieceMap
+      - range: PieceFirstPresent
+      - range: PieceFallback
+  geom_source_coding: {alias: geom_source_coding, range: Any, exactly_one_of: *piece_forms}
+  geom_source_value: {alias: geom_source_value, range: Any, exactly_one_of: *piece_forms}
+  geom_local_epsg: {alias: geom_local_epsg, range: Any, exactly_one_of: *piece_forms}
+  geom_local_value: {alias: geom_local_value, range: Any, exactly_one_of: *piece_forms}
+  attr_source_value: {alias: attr_source_value, range: Any, exactly_one_of: *piece_forms}
+  value_source_value: {alias: value_source_value, range: Any, exactly_one_of: *piece_forms}
+  value_as_number: {alias: value_as_number, range: Any, exactly_one_of: *piece_forms}
+  value_as_string: {alias: value_as_string, range: Any, exactly_one_of: *piece_forms}
+  attr_start_date: {alias: attr_start_date, range: Any, exactly_one_of: *piece_forms}
+  attr_end_date: {alias: attr_end_date, range: Any, exactly_one_of: *piece_forms}
+  unit_source_value: {alias: unit_source_value, range: Any, exactly_one_of: *piece_forms}
+  qualifier_source_value: {alias: qualifier_source_value, range: Any, exactly_one_of: *piece_forms}
+  attr_concept_id: {alias: attr_concept_id, range: Any, exactly_one_of: *piece_forms}
+  value_as_concept_id: {alias: value_as_concept_id, range: Any, exactly_one_of: *piece_forms}
+  # forms of a piece
+  piece_column:
+    alias: column
+    range: NonEmptyString
+  piece_date_format:
+    alias: date_format
+    range: V1DatePattern
+  piece_as_integer:
+    alias: as_integer
+    range: boolean
+  piece_constant:
+    alias: constant
+    range: Any
+    any_of:
+      - range: string
+      - range: float
+      - range: boolean
+  piece_key:
+    alias: key
+    range: V1Key
+  piece_point_from:
+    alias: point_from
+    range: PointFrom
+  lon:
+    alias: lon
+    range: NonEmptyString
+  lat:
+    alias: lat
+    range: NonEmptyString
+  piece_map:
+    alias: map
+    range: PieceMapBody
+  piece_map_values:
+    alias: values
+    range: Any
+    annotations:
+      json_schema: '{"type": "object", "minProperties": 1, "additionalProperties": {"type": ["string", "number", "boolean"]}}'
+    description: >-
+      An object of source value to value (strings, numbers or booleans). At least one entry. A closed, inline mapping of one column's values; a source value not listed and no default makes the row unmatched.
+  piece_map_default:
+    alias: default
+    range: Any
+    any_of:
+      - range: string
+      - range: float
+      - range: boolean
+  first_present:
+    alias: first_present
+    range: NonEmptyString
+    multivalued: true
+    minimum_cardinality: 2
+  fallback:
+    alias: fallback
+    range: Any
+    multivalued: true
+    minimum_cardinality: 2
+    exactly_one_of:
+      - range: NonEmptyString
+      - range: FallbackConstant
+  # keys
+  key_parts:
+    alias: parts
+    range: Any
+    multivalued: true
+    minimum_cardinality: 1
+    exactly_one_of:
+      - range: KeyColumnPart
+      - range: KeyMapPart
+  key_separator:
+    alias: separator
+    range: string
+  key_pad:
+    alias: pad
+    range: integer
+    minimum_value: 1
+  key_map:
+    alias: map
+    range: KeyMapBody
+  key_map_values:
+    alias: values
+    range: Any
+    annotations:
+      json_schema: '{"type": "object", "minProperties": 1, "additionalProperties": {"type": "string"}}'
+    description: >-
+      A closed, inline mapping of one column's values to key text. Both sides are strings. No patterns, no expressions, no default: a source value not listed makes the row unmatched.
+  # filters
+  filter_column:
+    alias: column
+    range: NonEmptyString
+  equals:
+    alias: equals
+    range: string
+  not_equals:
+    alias: not_equals
+    range: string
+  starts_with:
+    alias: starts_with
+    range: string
+  not_empty:
+    alias: not_empty
+    range: boolean
+    annotations:
+      json_schema: '{"const": true}'
+    description: Always the value true.
+  geometry_type_in:
+    alias: geometry_type_in
+    range: GeometryTypeEnum
+    multivalued: true
+    minimum_cardinality: 1
+    list_elements_unique: true
+    description: >-
+      A filter on the geometry type of the feature (point, multipoint, linestring, multilinestring, polygon, multipolygon), usable only in gaia:geomSpec.where: the feature is kept when its type is one of the values (at least one). The type is read from the feature as published, before any conversion to the multi form. In a table built with point_from every row is a point. Features of a type that is not listed are left out and counted by the engine. Where a recipe takes both the single and the multi form (polygon and multipolygon), list both and give gaia:geometryType the multi form.
+  geom_where:
+    alias: where
+    range: Any
+    multivalued: true
+    exactly_one_of:
+      - range: FilterEquals
+      - range: FilterNotEquals
+      - range: FilterStartsWith
+      - range: FilterNotEmpty
+      - range: FilterGeometryTypeIn
+  attr_where:
+    alias: where
+    range: Any
+    multivalued: true
+    exactly_one_of:
+      - range: FilterEquals
+      - range: FilterNotEquals
+      - range: FilterStartsWith
+      - range: FilterNotEmpty
+  distinct:
+    alias: distinct
+    range: boolean
+  geom_select:
+    alias: select
+    range: V1GeomSelect
+  attr_select:
+    alias: select
+    range: V1AttrSelect
+  join:
+    alias: join
+    range: V1Join
+  join_key:
+    alias: key
+    range: V1Key
+  join_to:
+    alias: to
+    range: RecipeId
+    description: >-
+      The one source id the key joins to. Required when gaia:attachesTo has more than one entry, and then must be one of them (that second rule is a cross-field check: tools/check_join_to.py).
+  join_place_key:
+    alias: placeKey
+    range: PlaceKey
+  join_through:
+    alias: through
+    range: RecipeId
+    description: >-
+      One source id: a mapping source (gaia:representation mapping) the join goes through. The staging key is looked up in the mapping source's from-value and the to-value is matched to the geometry. When present, "to" is required, and both through and to must be entries of the variable's gaia:attachesTo (that second rule is a cross-field check: tools/check_join_to.py).
+  system:
+    alias: system
+    range: NonEmptyString
+  vintage:
+    alias: vintage
+    range: NonEmptyString
+  # file reading
+  source_crs:
+    alias: source_crs
+    range: integer
+  encoding:
+    alias: encoding
+    range: string
+  delimiter:
+    alias: delimiter
+    range: string
+  quote:
+    alias: quote
+    range: string
+  skip_lines:
+    alias: skip_lines
+    range: integer
+    minimum_value: 0
+  columns_as_text:
+    alias: columns_as_text
+    range: NonEmptyString
+    multivalued: true
+  # mapping recipes
+  map_from:
+    alias: from
+    range: MapSide
+  map_to:
+    alias: to
+    range: MapSide
+  map_qualifier:
+    alias: qualifier
+    range: Any
+    exactly_one_of: &map_piece_forms
+      - range: PieceColumn
+      - range: PieceKey
+  map_side_value:
+    alias: value
+    range: Any
+    exactly_one_of: *map_piece_forms
+
 classes:
   Any:
     class_uri: linkml:Any
@@ -393,6 +707,17 @@ classes:
   Recipe:
     description: One recipe, a schema.org Dataset carrying the four layers.
     tree_root: true
+    annotations:
+      json_schema_rules: |-
+        [
+          {"if": {"properties": {"gaia:representation": {"const": "mapping"}}, "required": ["gaia:representation"]},
+           "then": {"properties": {"schema:variableMeasured": {"items": {"not": {"required": ["gaia:attrSpec"]}}}}}},
+          {"if": {"properties": {"gaia:crsAssumed": {"const": true}}, "required": ["gaia:crsAssumed"]},
+           "then": {"required": ["geosparql:crs", "gaia:geomSpec"],
+                    "properties": {"geosparql:crs": {"type": "object", "required": ["@id"], "properties": {"@id": {"const": "http://www.opengis.net/def/crs/EPSG/0/4326"}}},
+                                   "gaia:geomSpec": {"type": "object", "required": ["select"], "properties": {"select": {"type": "object", "required": ["geom_local_value"],
+                                       "properties": {"geom_local_value": {"type": "object", "required": ["point_from"]}}}}}}}}
+        ]
     slots:
       - jsonld_context
       - jsonld_id
@@ -412,12 +737,21 @@ classes:
       - representation
       - geometry_type
       - label_column
-      - joins_to
       - files
       - retrieval
       - derivation
       - distribution
       - subject_of
+      - geom_spec
+      - read
+      - date_modified
+      - url_of_source
+      - place_key
+      - publisher
+      - boundary_level
+      - conditions_of_access
+      - map_spec
+      - crs_assumed
     slot_usage:
       jsonld_context: {required: true}
       jsonld_id: {required: true}
@@ -425,9 +759,6 @@ classes:
       identifier: {required: true}
       name: {required: true}
       version: {required: true}
-      license: {required: true}
-      validity: {required: true}
-      update_frequency: {required: true}
       variable_measured: {required: true}
       representation: {required: true}
       subject_of: {required: true}
@@ -439,14 +770,13 @@ classes:
         slot_conditions:
           derivation: {required: true}
     rules:
-      - description: A vector source names its geometry and the column that labels each feature, and has a CRS.
+      - description: A vector source names its geometry type and has a CRS. (The label column is optional, without it the identifier is the name.)
         preconditions:
           slot_conditions:
             representation: {equals_string: vector}
         postconditions:
           slot_conditions:
             geometry_type: {required: true}
-            label_column: {required: true}
             crs: {required: true}
       - description: A raster has a CRS and says which files hold it.
         preconditions:
@@ -456,18 +786,56 @@ classes:
           slot_conditions:
             crs: {required: true}
             files: {required: true}
-      - description: A table has no geometry of its own, so it says which geometry it joins to.
+      - description: A retrieved vector source requires gaia:geomSpec (how its rows become geometry rows).
         preconditions:
           slot_conditions:
-            representation: {equals_string: table}
+            representation: {equals_string: vector}
+            retrieval: {required: true}
         postconditions:
           slot_conditions:
-            joins_to: {required: true}
+            geom_spec: {required: true}
+      - description: A mapping recipe requires gaia:mapSpec; any other recipe must not carry it.
+        preconditions:
+          slot_conditions:
+            representation: {equals_string: mapping}
+        postconditions:
+          slot_conditions:
+            map_spec: {required: true}
+        elseconditions:
+          slot_conditions:
+            map_spec: {value_presence: ABSENT}
+      - description: A mapping recipe has no geometry load.
+        preconditions:
+          slot_conditions:
+            representation: {equals_string: mapping}
+        postconditions:
+          slot_conditions:
+            geom_spec: {value_presence: ABSENT}
+      - description: A mapping recipe has no geometry type.
+        preconditions:
+          slot_conditions:
+            representation: {equals_string: mapping}
+        postconditions:
+          slot_conditions:
+            geometry_type: {value_presence: ABSENT}
+      - description: A mapping recipe has no CRS.
+        preconditions:
+          slot_conditions:
+            representation: {equals_string: mapping}
+        postconditions:
+          slot_conditions:
+            crs: {value_presence: ABSENT}
 
   Identifier:
     slots: [jsonld_type, identifier_namespace, value]
     slot_usage:
       value: {required: true}
+  Publisher:
+    description: The publisher, as CDIF 2.0 expects an organisation.
+    slots: [jsonld_type, name]
+    slot_usage:
+      jsonld_type: {required: true, minimum_cardinality: 1, has_member: {equals_string: 'schema:Organization'}}
+      name: {required: true, range: NonEmptyString}
   IriRef:
     description: A reference to another resource by IRI.
     slots: [jsonld_id]
@@ -480,7 +848,7 @@ classes:
       crs_id: {required: true}
   CatalogRecord:
     description: The catalog record, which says which profiles the recipe follows.
-    slots: [conforms_to]
+    slots: [conforms_to, jsonld_id, jsonld_type, about, additional_type, record_date_modified]
     slot_usage:
       conforms_to: {required: true}
   Resolution:
@@ -494,6 +862,12 @@ classes:
 
   Variable:
     description: One variable, both a schema.org PropertyValue and a CDIF InstanceVariable.
+    annotations:
+      json_schema_rules: |-
+        [
+          {"if": {"properties": {"gaia:attachesTo": {"minItems": 2}}, "required": ["gaia:attachesTo", "gaia:attrSpec"]},
+           "then": {"properties": {"gaia:attrSpec": {"required": ["join"], "properties": {"join": {"required": ["to"]}}}}}}
+        ]
     slots:
       - jsonld_id
       - jsonld_type
@@ -505,14 +879,25 @@ classes:
       - unit_code
       - min_value
       - max_value
-      - nodata
       - validity
       - band
       - value_domain
+      - attr_spec
+      - attaches_to
+      - date_format
+      - missing
     slot_usage:
       name: {required: true}
       physical_data_type: {required: true}
       role: {required: true}
+    rules:
+      - description: A variable that carries an attribute load says which sources it attaches to.
+        preconditions:
+          slot_conditions:
+            attr_spec: {required: true}
+        postconditions:
+          slot_conditions:
+            attaches_to: {required: true}
   CodeLabel:
     slots: [code, label]
     slot_usage:
@@ -541,16 +926,11 @@ classes:
       static: {required: true}
 
   FileEntry:
-    slots: [path, layer, period, band, checksum]
+    slots: [path, layer, period, band, checksum, sha256]
     slot_usage:
       path: {required: true}
-  JoinsTo:
-    slots: [table, join_key, target_key]
-    slot_usage:
-      table: {required: true}
-      join_key: {required: true}
   Retrieval:
-    slots: [method, url, credential, transform]
+    slots: [method, url, credential, prior_versions_available]
     slot_usage:
       method: {required: true, range: RetrievalMethodEnum}
     rules:
@@ -582,15 +962,149 @@ classes:
         postconditions:
           slot_conditions:
             url: {required: true}
-  Transform:
-    description: The escape hatch for bespoke recipes. Reviewed, and warned about.
-    slots: [engine, reason, script]
-    slot_usage:
-      engine: {required: true}
-      reason: {required: true}
-      script: {required: true}
   Derivation:
     slots: [method, inputs, parameters]
     slot_usage:
       method: {required: true, range: DerivationMethodEnum}
       inputs: {required: true}
+
+  # --- v1 load logic (schema i)
+  PlaceKey:
+    description: >-
+      The identifier system and vintage of a place key, as text. Free text is valid; the catalog keeps a versioned list (vocab/place-key-systems.csv) and a value not in it gets a warning, not an error. Used for a check, never for matching.
+    slots: [system, vintage]
+    slot_usage:
+      system: {required: true}
+  V1Key:
+    description: An identifier built from one or more columns (v0.3 'key').
+    slots: [key_parts, key_separator]
+    slot_usage:
+      key_parts: {required: true}
+  KeyColumnPart:
+    slots: [piece_column, key_pad, piece_as_integer]
+    slot_usage:
+      piece_column: {required: true}
+  KeyMapPart:
+    slots: [key_map]
+    slot_usage:
+      key_map: {required: true}
+  KeyMapBody:
+    description: A closed, inline mapping of one column's values to key text.
+    slots: [filter_column, key_map_values]
+    slot_usage:
+      filter_column: {required: true}
+      key_map_values: {required: true}
+  PieceColumn:
+    slots: [piece_column, piece_date_format, piece_as_integer]
+    slot_usage:
+      piece_column: {required: true}
+  PieceConstant:
+    slots: [piece_constant]
+    slot_usage:
+      piece_constant: {required: true}
+  PieceKey:
+    slots: [piece_key, piece_date_format]
+    slot_usage:
+      piece_key: {required: true}
+  PiecePointFrom:
+    slots: [piece_point_from]
+    slot_usage:
+      piece_point_from: {required: true}
+  PointFrom:
+    slots: [lon, lat]
+    slot_usage:
+      lon: {required: true}
+      lat: {required: true}
+  PieceMap:
+    slots: [piece_map]
+    slot_usage:
+      piece_map: {required: true}
+  PieceMapBody:
+    slots: [filter_column, piece_map_values, piece_map_default]
+    slot_usage:
+      filter_column: {required: true}
+      piece_map_values: {required: true}
+  PieceFirstPresent:
+    slots: [first_present]
+    slot_usage:
+      first_present: {required: true}
+  PieceFallback:
+    slots: [fallback]
+    slot_usage:
+      fallback: {required: true}
+  FallbackConstant:
+    slots: [piece_constant]
+    slot_usage:
+      piece_constant: {required: true}
+  FilterEquals:
+    slots: [filter_column, equals]
+    slot_usage:
+      filter_column: {required: true}
+      equals: {required: true}
+  FilterNotEquals:
+    slots: [filter_column, not_equals]
+    slot_usage:
+      filter_column: {required: true}
+      not_equals: {required: true}
+  FilterStartsWith:
+    slots: [filter_column, starts_with]
+    slot_usage:
+      filter_column: {required: true}
+      starts_with: {required: true}
+  FilterNotEmpty:
+    slots: [filter_column, not_empty]
+    slot_usage:
+      filter_column: {required: true}
+      not_empty: {required: true}
+  FilterGeometryTypeIn:
+    slots: [geometry_type_in]
+    slot_usage:
+      geometry_type_in: {required: true}
+  V1GeomSelect:
+    slots: [geom_name, geom_source_coding, geom_source_value, geom_local_epsg, geom_local_value]
+    slot_usage:
+      geom_source_value: {required: true}
+      geom_source_coding: {required: true}
+  V1GeomSpec:
+    description: How staged rows become rows of geom_<source> (v0.3 geom_spec).
+    slots: [distinct, geom_select, geom_where]
+    slot_usage:
+      geom_select: {required: true}
+  V1AttrSelect:
+    slots: [attr_source_value, value_source_value, value_as_number, value_as_string, attr_start_date, attr_end_date, unit_source_value, qualifier_source_value, attr_concept_id, value_as_concept_id]
+    slot_usage:
+      attr_start_date: {required: true}
+  V1Join:
+    slots: [join_key, join_to, join_place_key, join_through]
+    slot_usage:
+      join_key: {required: true}
+    rules:
+      - description: through needs to (JSON Schema dependentRequired).
+        preconditions:
+          slot_conditions:
+            join_through: {required: true}
+        postconditions:
+          slot_conditions:
+            join_to: {required: true}
+  V1AttrSpec:
+    description: >-
+      How staged rows become rows of attr_<source> for ONE variable: select, the join to the geometry it attaches to, and the filter that defines the variable (v0.3 attr_spec). The join key is not stored.
+    slots: [attr_select, join, attr_where]
+    slot_usage:
+      attr_select: {required: true}
+      join: {required: true}
+  V1Read:
+    description: File-reading options (v0.3 data_source.read).
+    slots: [source_crs, encoding, delimiter, quote, skip_lines, columns_as_text]
+  MapSide:
+    slots: [system, vintage, map_side_value]
+    slot_usage:
+      system: {required: true}
+      map_side_value: {required: true}
+  MapSpec:
+    description: >-
+      What a mapping source holds: each row maps a value of one identifier system to a value of another (many-to-one only; one from-value has one to-value). A qualifier is optional and is kept as qualifier_source_value.
+    slots: [map_from, map_to, map_qualifier]
+    slot_usage:
+      map_from: {required: true}
+      map_to: {required: true}

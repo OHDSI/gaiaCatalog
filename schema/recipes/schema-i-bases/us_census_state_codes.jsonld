@@ -1,0 +1,146 @@
+{
+ "@context": {
+  "schema": "http://schema.org/",
+  "cdif": "https://w3id.org/cdif/",
+  "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
+  "geocr": "http://mlcommons.org/croissant/geocr/",
+  "geosparql": "http://www.opengis.net/ont/geosparql#",
+  "dcterms": "http://purl.org/dc/terms/",
+  "spdx": "http://spdx.org/rdf/terms#",
+  "gaia": "https://w3id.org/ohdsi/gaia/",
+  "dcat": "http://www.w3.org/ns/dcat#",
+  "prov": "http://www.w3.org/ns/prov#"
+ },
+ "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes",
+ "@type": [
+  "schema:Dataset"
+ ],
+ "schema:identifier": {
+  "@type": [
+   "schema:PropertyValue"
+  ],
+  "schema:propertyID": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/"
+  },
+  "schema:value": "us_census_state_codes"
+ },
+ "schema:name": "U.S. Census Bureau state codes (FIPS code to postal abbreviation)",
+ "schema:version": "undated (the file states no version)",
+ "schema:publisher": {
+  "@type": [
+   "schema:Organization"
+  ],
+  "schema:name": "U.S. Census Bureau"
+ },
+ "gaia:representation": "mapping",
+ "gaia:mapSpec": {
+  "from": {
+   "system": "USPS postal abbreviation",
+   "value": {
+    "column": "STUSAB"
+   }
+  },
+  "to": {
+   "system": "Census state FIPS",
+   "value": {
+    "column": "STATE"
+   }
+  }
+ },
+ "gaia:read": {
+  "delimiter": "|"
+ },
+ "gaia:retrieval": {
+  "gaia:method": "download",
+  "gaia:url": "https://www2.census.gov/geo/docs/reference/state.txt"
+ },
+ "schema:subjectOf": {
+  "dcterms:conformsTo": [
+   {
+    "@id": "https://w3id.org/cdif/core/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/discovery/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/data_description/2.0"
+   },
+   {
+    "@id": "https://w3id.org/ohdsi/gaia/recipe/0.2"
+   }
+  ],
+  "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes/metadata",
+  "@type": [
+   "schema:Dataset"
+  ],
+  "schema:additionalType": [
+   {
+    "@id": "dcat:CatalogRecord"
+   }
+  ],
+  "schema:about": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes"
+  },
+  "schema:dateModified": "2026-11-20"
+ },
+ "gaia:files": [
+  {
+   "gaia:path": "state.txt",
+   "gaia:sha256": "bea4e03f71a1fa0045ae732aabad11fa541e5932b071c2369bb0d325e8cba5a0"
+  }
+ ],
+ "schema:dateModified": "2026-11-21",
+ "schema:distribution": [
+  {
+   "@type": [
+    "schema:DataDownload"
+   ],
+   "schema:contentUrl": "https://www2.census.gov/geo/docs/reference/state.txt"
+  }
+ ],
+ "schema:variableMeasured": [
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes/var/STATE",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "STATE",
+   "cdif:role": "UnitIdentifier",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes/var/STUSAB",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "STUSAB",
+   "cdif:role": "UnitIdentifier",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes/var/STATE_NAME",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "STATE_NAME",
+   "cdif:role": "Descriptor",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes/var/STATENS",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "STATENS",
+   "cdif:role": "UnitIdentifier",
+   "cdif:physicalDataType": "varchar"
+  }
+ ],
+ "schema:conditionsOfAccess": [
+  "US federal government work (U.S. Census Bureau). No terms are stated on https://www.census.gov/about/policies/citation.html, read 2026-11-21. Treated as public domain in the United States (inference, not the publisher's statement)."
+ ]
+}

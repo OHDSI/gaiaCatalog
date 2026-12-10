@@ -25,6 +25,10 @@ def rename(node, names) -> None:
         for key in ('allOf', 'anyOf', 'oneOf'):
             for rule in node.get(key, []) if isinstance(node.get(key), list) else []:
                 fix(rule, names)
+        # a class with exactly one rule gets its if/then/else directly on the class, not in an allOf
+        for key in ('if', 'then', 'else'):
+            if key in node:
+                fix(node[key], names)
     return None
 
 
@@ -65,7 +69,54 @@ def build() -> str:
                         for a in alts]
             if required and all(required):
                 cls[keyword] = [{'required': r} for r in required]
+    add_what_the_generator_leaves_out(schema, view, root)
     return json.dumps(schema, indent=2) + '\n'
+
+
+def annotation(element, tag):
+    """The annotation `tag` of a class or slot (SchemaView returns a dict or a JsonObj), or None."""
+    found = element.annotations
+    return found.get(tag) if isinstance(found, dict) else getattr(found, tag, None)
+
+
+def add_what_the_generator_leaves_out(schema, view, root) -> None:
+    """Add the JSON Schema that LinkML's generator does not write, from the YAML source.
+
+    The YAML carries three things the generator (linkml 1.9.6) ignores or cannot write, and this step adds them:
+      slot  list_elements_unique: true     -> "uniqueItems": true on the property
+      slot  annotations.json_schema        -> replaces the property with this JSON Schema (an object keyed by value, a constant true)
+      class annotations.json_schema_rules  -> JSON Schema rules appended to the class's allOf: conditions on a NESTED value
+                                              (inside crs, geomSpec, attrSpec, variableMeasured items), which a LinkML rule cannot state
+    Replacements and rules are written with the JSON keys (the aliases), as the generated schema spells them.
+    """
+    for cls_name in view.all_classes():
+        cls = view.get_class(cls_name)
+        targets = [schema['$defs'][cls_name]] if cls_name in schema.get('$defs', {}) else []
+        if cls_name == root:
+            targets.append(schema)
+        slots = view.class_induced_slots(cls_name)
+        for target in targets:
+            for slot in slots:
+                key = slot.alias or slot.name
+                if key not in target.get('properties', {}):
+                    continue
+                if slot.list_elements_unique:
+                    target['properties'][key]['uniqueItems'] = True
+                note = annotation(slot, 'json_schema')
+                if note is not None:
+                    replacement = json.loads(note.value)
+                    description = target['properties'][key].get('description')
+                    if description and 'description' not in replacement:
+                        replacement['description'] = description
+                    target['properties'][key] = replacement
+            rules = annotation(cls, 'json_schema_rules')
+            if rules is not None:
+                if 'allOf' not in target:
+                    # a class with one LinkML rule keeps it directly on the class: move it into the allOf
+                    target['allOf'] = [{k: target.pop(k) for k in ('if', 'then', 'else') if k in target}]
+                    if not target['allOf'][0]:
+                        target['allOf'] = []
+                target['allOf'].extend(json.loads(rules.value))
 
 
 if __name__ == '__main__':
@@ -74,5 +125,5 @@ if __name__ == '__main__':
         if not TARGET.exists() or TARGET.read_text() != text:
             sys.exit(f'{TARGET} is stale: run architecture/defs/build_recipe_schema.py')
     else:
-        TARGET.write_text(text)
+        TARGET.write_text(text, newline='\n')
         print(f'wrote {TARGET}')

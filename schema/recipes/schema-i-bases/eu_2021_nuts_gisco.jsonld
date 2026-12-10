@@ -1,0 +1,132 @@
+{
+ "@context": {
+  "schema": "http://schema.org/",
+  "cdif": "https://w3id.org/cdif/",
+  "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
+  "geocr": "http://mlcommons.org/croissant/geocr/",
+  "geosparql": "http://www.opengis.net/ont/geosparql#",
+  "dcterms": "http://purl.org/dc/terms/",
+  "spdx": "http://spdx.org/rdf/terms#",
+  "gaia": "https://w3id.org/ohdsi/gaia/",
+  "dcat": "http://www.w3.org/ns/dcat#",
+  "prov": "http://www.w3.org/ns/prov#"
+ },
+ "@id": "https://w3id.org/ohdsi/gaia/recipe/eu_2021_nuts_gisco",
+ "@type": [
+  "schema:Dataset"
+ ],
+ "schema:identifier": {
+  "@type": [
+   "schema:PropertyValue"
+  ],
+  "schema:propertyID": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/"
+  },
+  "schema:value": "eu_2021_nuts_gisco"
+ },
+ "schema:name": "GISCO NUTS regions 2021 (1:1M, EPSG:4326, levels 0-3 in one file)",
+ "schema:version": "2026-11-20",
+ "gaia:representation": "vector",
+ "gaia:validity": {
+  "gaia:start": "2021",
+  "gaia:end": "2021"
+ },
+ "gaia:updateFrequency": "never",
+ "gaia:retrieval": {
+  "gaia:method": "download",
+  "gaia:url": "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_01M_2021_4326.geojson"
+ },
+ "schema:subjectOf": {
+  "dcterms:conformsTo": [
+   {
+    "@id": "https://w3id.org/cdif/core/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/discovery/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/data_description/2.0"
+   },
+   {
+    "@id": "https://w3id.org/ohdsi/gaia/recipe/0.2"
+   }
+  ],
+  "@id": "https://w3id.org/ohdsi/gaia/recipe/eu_2021_nuts_gisco/metadata",
+  "@type": [
+   "schema:Dataset"
+  ],
+  "schema:additionalType": [
+   {
+    "@id": "dcat:CatalogRecord"
+   }
+  ],
+  "schema:about": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/eu_2021_nuts_gisco"
+  },
+  "schema:dateModified": "2026-11-20"
+ },
+ "geosparql:crs": {
+  "@id": "http://www.opengis.net/def/crs/EPSG/0/4326"
+ },
+ "gaia:geometryType": "multipolygon",
+ "gaia:labelColumn": "NAME_LATN",
+ "gaia:files": [
+  {
+   "gaia:path": "NUTS_RG_01M_2021_4326.geojson",
+   "gaia:sha256": "3ae24a9aa32b95e06488c0c4dd080979e5b927d554b1fe35d8be83bb63cd6e97"
+  }
+ ],
+ "schema:variableMeasured": [
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/eu_2021_nuts_gisco/var/NUTS_ID",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "NUTS_ID",
+   "cdif:role": "UnitIdentifier",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/eu_2021_nuts_gisco/var/NAME_LATN",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "NAME_LATN",
+   "cdif:role": "Descriptor",
+   "cdif:physicalDataType": "varchar"
+  }
+ ],
+ "gaia:geomSpec": {
+  "distinct": false,
+  "select": {
+   "geom_source_value": {
+    "column": "NUTS_ID"
+   },
+   "geom_source_coding": {
+    "constant": "NUTS_ID"
+   },
+   "geom_name": {
+    "column": "NAME_LATN"
+   }
+  }
+ },
+ "schema:dateModified": "2026-11-20",
+ "schema:distribution": [
+  {
+   "@type": [
+    "schema:DataDownload"
+   ],
+   "schema:contentUrl": "https://gisco-services.ec.europa.eu/distribution/v2/nuts/geojson/NUTS_RG_01M_2021_4326.geojson"
+  }
+ ],
+ "gaia:placeKey": {
+  "system": "NUTS",
+  "vintage": "2021"
+ },
+ "schema:conditionsOfAccess": [
+  "Stated by the publisher on the GISCO geodata page (https://ec.europa.eu/eurostat/web/gisco/geodata, read 2026-12-09): \"The download and use of these data are subject to these rules being accepted.\" The page says Eurostat's general copyright notice and licence policy applies, and that specific rules apply to some datasets; it links no GISCO-specific terms page, and the NUTS page (https://ec.europa.eu/eurostat/web/gisco/geodata/statistical-units/territorial-units-statistics) states no terms.",
+  "Eurostat copyright notice (https://ec.europa.eu/eurostat/en/help/copyright-notice, read 2026-12-09; covers the whole Eurostat website): reuse of statistical data \"for commercial or non-commercial purposes is authorised provided the source is acknowledged\"; \"There is no special procedure or requirement for a written licence.\" The notice says the permission does not extend to third-party material and lists exceptions (data from non-Eurostat sources). The CC BY 4.0 it names is for the site's editorial content, not for these boundary files."
+ ]
+}

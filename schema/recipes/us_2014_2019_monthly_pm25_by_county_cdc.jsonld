@@ -174,20 +174,10 @@
       }
     ]
   },
-  "gaia:joinsTo": {
-    "gaia:table": "us_2019_county_tl",
-    "gaia:joinKey": "geoid",
-    "gaia:targetKey": "geoid"
-  },
   "gaia:retrieval": {
     "gaia:method": "api_query",
     "gaia:url": "https://data.cdc.gov/api/v3/views/53mz-4zqd/query.csv",
-    "gaia:credential": "CDC_APP_TOKEN",
-    "gaia:transform": {
-      "gaia:engine": "ogr2ogr_sqlite",
-      "gaia:reason": "Parses month strings and pivots rows into one jsonb series per county (the jsonb_series operation, not yet defined)",
-      "gaia:script": "see etl_parameters in meta_etl_us_2014_2019_monthly_pm25_by_county_cdc.json"
-    }
+    "gaia:credential": "CDC_APP_TOKEN"
   },
   "schema:subjectOf": {
     "dcterms:conformsTo": [
