@@ -84,6 +84,9 @@
       ],
       "cdif:role": "Measure",
       "cdif:physicalDataType": "jsonb",
+      "gaia:attachesTo": [
+        "us_2019_county_tl"
+      ],
       "schema:unitCode": "http://qudt.org/vocab/unit/MicroGM-PER-M3",
       "gaia:validity": {
         "gaia:start": "2014-01",
@@ -106,6 +109,9 @@
       ],
       "cdif:role": "Measure",
       "cdif:physicalDataType": "jsonb",
+      "gaia:attachesTo": [
+        "us_2019_county_tl"
+      ],
       "schema:unitCode": "http://qudt.org/vocab/unit/MicroGM-PER-M3",
       "gaia:validity": {
         "gaia:start": "2014-01",
@@ -128,6 +134,9 @@
       ],
       "cdif:role": "Measure",
       "cdif:physicalDataType": "jsonb",
+      "gaia:attachesTo": [
+        "us_2019_county_tl"
+      ],
       "schema:unitCode": "http://qudt.org/vocab/unit/MicroGM-PER-M3",
       "gaia:validity": {
         "gaia:start": "2014-01",
@@ -150,6 +159,9 @@
       ],
       "cdif:role": "Measure",
       "cdif:physicalDataType": "jsonb",
+      "gaia:attachesTo": [
+        "us_2019_county_tl"
+      ],
       "schema:unitCode": "http://qudt.org/vocab/unit/MicroGM-PER-M3",
       "gaia:validity": {
         "gaia:start": "2014-01",
