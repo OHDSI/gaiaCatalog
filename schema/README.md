@@ -83,3 +83,36 @@ python3 architecture/defs/convert_catalog.py convert_catalog --direction check \
   the JSON-LD `@type`, which is always `Dataset`.
 - `gaia_catalog.yaml` describes the flat form used today; gaiaDB does not read the
   `@graph` form.
+
+## Recipe profile (`gaia_recipe_v0_1.yaml`)
+
+The recipe schema is generated into `generated/gaia_recipe_v0_1.schema.json` by
+`architecture/defs/build_recipe_schema.py`, with linkml 1.9.6 (pinned in `requirements.txt`; later
+releases write a different JSON Schema and `--check` fails). Tests: `architecture/testing/test_recipe_schema.py`.
+
+**No explicit null.** No value in a recipe may be `null`. JSON-LD drops a null value, so it says nothing
+that leaving the key out does not: leave an optional key out instead.
+
+### Recipe licence convention
+
+Every recipe has `schema:license`, a list of one or more addresses (IRIs). Text is never written there.
+
+| What the publisher states | `schema:license` | `schema:conditionsOfAccess` |
+|---|---|---|
+| A named licence for the dataset or its collection | The licence's address, e.g. `https://creativecommons.org/licenses/by/4.0/`, or the publisher's own licence page | Optional |
+| A public-domain statement for the dataset (e.g. a US federal work, 17 U.S.C. 105, stated by the publisher) | `https://creativecommons.org/publicdomain/mark/1.0/` | Optional: the statement and where it is |
+| Terms in its own words, with no licence address | `https://w3id.org/ohdsi/gaia/license/see-conditions` | **Required**: the words, quoted or closely paraphrased, and where they are stated |
+| No terms at all | `https://w3id.org/ohdsi/gaia/license/not-stated` | Optional: what was checked and when |
+
+Rules:
+
+- Record what the publisher states, for this dataset or its collection. A site-wide disclaimer that does not
+  name the dataset counts as words (`see-conditions`), not as a licence.
+- Do not infer a licence. "A government work, so probably public domain" is `not-stated`, with the reasoning
+  in `schema:conditionsOfAccess` marked as an inference.
+- `not-stated` does not block publishing the recipe. Whether it blocks redistributing the data is open in
+  [OHDSI/GIS#569](https://github.com/OHDSI/GIS/issues/569).
+- The two `gaia:` addresses are draft until the `w3id.org/ohdsi/gaia/` namespace is registered.
+
+The schema enforces that the licence is present and an address, and that `see-conditions` comes with
+`schema:conditionsOfAccess`; the rest is for review.

@@ -422,6 +422,9 @@
    "schema:contentUrl": "https://gaftp.epa.gov/air/nei/nei_facility_summaries/2020_nei_facility_summary.zip"
   }
  ],
+ "schema:license": [
+  "https://w3id.org/ohdsi/gaia/license/not-stated"
+ ],
  "schema:conditionsOfAccess": [
   "inventory class public_domain_us_federal; no licence statement on the pages read"
  ]

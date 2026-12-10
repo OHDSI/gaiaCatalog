@@ -51,7 +51,7 @@ def build() -> str:
     from linkml.generators.jsonschemagen import JsonSchemaGenerator
     from linkml_runtime.utils.schemaview import SchemaView
 
-    schema = json.loads(JsonSchemaGenerator(str(SOURCE)).serialize())
+    schema = json.loads(JsonSchemaGenerator(str(SOURCE), include_null=False).serialize())
     view = SchemaView(str(SOURCE))
     # the generator inlines the tree_root class at the top of the document, open to extra keys
     root = next(n for n, c in view.all_classes().items() if c.tree_root)
@@ -70,6 +70,11 @@ def build() -> str:
             if required and all(required):
                 cls[keyword] = [{'required': r} for r in required]
     add_what_the_generator_leaves_out(schema, view, root)
+    # include_null=False covers the slots; the open class Any still lists "null" among its types, so take it out:
+    # no value in a recipe may be an explicit null (leave the key out instead)
+    any_def = schema.get('$defs', {}).get('Any')
+    if any_def and isinstance(any_def.get('type'), list):
+        any_def['type'] = [t for t in any_def['type'] if t != 'null']
     return json.dumps(schema, indent=2) + '\n'
 
 

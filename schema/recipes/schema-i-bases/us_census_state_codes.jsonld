@@ -140,6 +140,9 @@
    "cdif:physicalDataType": "varchar"
   }
  ],
+ "schema:license": [
+  "https://w3id.org/ohdsi/gaia/license/not-stated"
+ ],
  "schema:conditionsOfAccess": [
   "US federal government work (U.S. Census Bureau). No terms are stated on https://www.census.gov/about/policies/citation.html, read 2026-11-21. Treated as public domain in the United States (inference, not the publisher's statement)."
  ]

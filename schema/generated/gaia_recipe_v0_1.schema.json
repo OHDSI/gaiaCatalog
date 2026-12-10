@@ -5,7 +5,6 @@
       "description": "",
       "title": "Any",
       "type": [
-        "null",
         "boolean",
         "object",
         "number",
@@ -17,19 +16,13 @@
       "description": "The catalog record, which says which profiles the recipe follows.",
       "properties": {
         "@id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "@type": {
           "items": {
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "dcterms:conformsTo": {
           "description": "The profiles the record conforms to. The recipe format marker is authored. The CDIF entries are not authored: tools/stamp_conformance.py adds them when the recipe validates against CDIF 2.0 and removes them when it does not.",
@@ -40,29 +33,16 @@
           "type": "array"
         },
         "schema:about": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/IriRef"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/IriRef"
         },
         "schema:additionalType": {
           "items": {
             "$ref": "#/$defs/IriRef"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:dateModified": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -97,10 +77,7 @@
           "items": {
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "cdi:indexes": {
           "$ref": "#/$defs/IriRef"
@@ -139,19 +116,13 @@
           "items": {
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:contentUrl": {
           "type": "string"
         },
         "schema:encodingFormat": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -176,14 +147,7 @@
           "$ref": "#/$defs/DerivationMethodEnum"
         },
         "gaia:parameters": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/Any"
         }
       },
       "required": [
@@ -236,44 +200,25 @@
       "properties": {
         "gaia:band": {
           "minimum": 1,
-          "type": [
-            "integer",
-            "null"
-          ]
+          "type": "integer"
         },
         "gaia:layer": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "gaia:path": {
           "type": "string"
         },
         "gaia:period": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/PeriodValidity"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/PeriodValidity"
         },
         "gaia:sha256": {
           "description": "SHA-256 of the file as published. Stated in the recipe beside the address; not part of the load logic.",
           "pattern": "^[0-9a-f]{64}$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "spdx:checksum": {
           "pattern": "^sha256:[0-9a-f]{64}$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -400,20 +345,10 @@
           "items": {
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:propertyID": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/IriRef"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/IriRef"
         },
         "schema:value": {
           "$ref": "#/$defs/Any"
@@ -447,10 +382,7 @@
           "items": {
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "cdif:isComposedOf": {
           "items": {
@@ -471,10 +403,7 @@
       "description": "",
       "properties": {
         "as_integer": {
-          "type": [
-            "boolean",
-            "null"
-          ]
+          "type": "boolean"
         },
         "column": {
           "pattern": "^[\\s\\S]+$",
@@ -482,10 +411,7 @@
         },
         "pad": {
           "minimum": 1,
-          "type": [
-            "integer",
-            "null"
-          ]
+          "type": "integer"
         }
       },
       "required": [
@@ -565,10 +491,7 @@
         },
         "vintage": {
           "pattern": "^[\\s\\S]+$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -586,14 +509,7 @@
           "$ref": "#/$defs/MapSide"
         },
         "qualifier": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -665,10 +581,7 @@
       "description": "",
       "properties": {
         "as_integer": {
-          "type": [
-            "boolean",
-            "null"
-          ]
+          "type": "boolean"
         },
         "column": {
           "pattern": "^[\\s\\S]+$",
@@ -676,10 +589,7 @@
         },
         "date_format": {
           "pattern": "^(?!(?:[^Y]*Y){5})(?!.*Y[^Y]+Y)(?!(?:[^D]*D){3})(?!.*D[^D]+D)(?!.*MON.*MON)(?!.*MON.*M(?!ON))(?!.*M(?!ON).*MON)(?!(?:.*M(?!ON)){3})(?!.*M(?!ON)[^M]+M(?!ON))(?:YYYY|YY|MON|MM|DD|M|D|[-/. _])+\\*?$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -765,10 +675,7 @@
       "properties": {
         "date_format": {
           "pattern": "^(?!(?:[^Y]*Y){5})(?!.*Y[^Y]+Y)(?!(?:[^D]*D){3})(?!.*D[^D]+D)(?!.*MON.*MON)(?!.*MON.*M(?!ON))(?!.*M(?!ON).*MON)(?!(?:.*M(?!ON)){3})(?!.*M(?!ON)[^M]+M(?!ON))(?:YYYY|YY|MON|MM|DD|M|D|[-/. _])+\\*?$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "key": {
           "$ref": "#/$defs/V1Key"
@@ -803,6 +710,7 @@
           "type": "string"
         },
         "default": {
+          "$ref": "#/$defs/Any",
           "anyOf": [
             {
               "type": "string"
@@ -812,9 +720,6 @@
             },
             {
               "type": "boolean"
-            },
-            {
-              "type": "null"
             }
           ]
         },
@@ -862,10 +767,7 @@
         },
         "vintage": {
           "pattern": "^[\\s\\S]+$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -1162,6 +1064,25 @@
               }
             }
           }
+        },
+        {
+          "if": {
+            "properties": {
+              "schema:license": {
+                "contains": {
+                  "const": "https://w3id.org/ohdsi/gaia/license/see-conditions"
+                }
+              }
+            },
+            "required": [
+              "schema:license"
+            ]
+          },
+          "then": {
+            "required": [
+              "schema:conditionsOfAccess"
+            ]
+          }
         }
       ],
       "description": "One recipe, a schema.org Dataset carrying the four layers.",
@@ -1180,229 +1101,122 @@
           "type": "array"
         },
         "cdif:hasPrimaryKey": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Key"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/Key"
         },
         "gaia:boundaryLevel": {
           "description": "The administrative or statistical level the boundaries stand for, as text.",
           "pattern": "^[\\s\\S]+$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "gaia:crsAssumed": {
           "description": "True when the publisher states no datum for a longitude and latitude pair in a table (CSV, xlsx, a table in a database) and geosparql:crs EPSG:4326 is an assumption, not a statement. Allowed only when geosparql:crs is EPSG:4326 and the geometry is built with point_from (rule below, and tools/check_cross_i.py). A file that declares its own CRS never carries it. Absent means the CRS is stated.",
-          "type": [
-            "boolean",
-            "null"
-          ]
+          "type": "boolean"
         },
         "gaia:derivation": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Derivation"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/Derivation"
         },
         "gaia:files": {
           "items": {
             "$ref": "#/$defs/FileEntry"
           },
           "minItems": 1,
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "gaia:geomSpec": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/V1GeomSpec"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/V1GeomSpec"
         },
         "gaia:geometryType": {
           "$ref": "#/$defs/GeometryTypeEnum"
         },
         "gaia:labelColumn": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "gaia:mapSpec": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/MapSpec"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/MapSpec"
         },
         "gaia:placeKey": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/PlaceKey"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/PlaceKey"
         },
         "gaia:read": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/V1Read"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/V1Read"
         },
         "gaia:representation": {
           "$ref": "#/$defs/RepresentationEnum"
         },
         "gaia:retrieval": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Retrieval"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/Retrieval"
         },
         "gaia:updateFrequency": {
           "description": "How often the publisher updates the source, in the publisher's words or one of: never, annual, monthly, as_needed. Optional: not needed to load.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "gaia:validity": {
+          "$ref": "#/$defs/Any",
           "anyOf": [
             {
               "$ref": "#/$defs/PeriodValidity"
             },
             {
               "$ref": "#/$defs/StaticValidity"
-            },
-            {
-              "type": "null"
             }
           ]
         },
         "geocr:spatialResolution": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Resolution"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/Resolution"
         },
         "geocr:temporalResolution": {
           "pattern": "^P(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "geosparql:crs": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/CrsRef"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/CrsRef"
         },
         "schema:conditionsOfAccess": {
-          "description": "The publisher's access terms as text (a list of texts, as schema:license is, because CDIF 2.0 types the term as an array), when there is no licence address. Optional. Written from the inventory or from facts.json by tools/fill_licence.py, with the evidence address kept in facts.json.",
+          "description": "The publisher's access terms as text (a list of texts, as schema:license is, because CDIF 2.0 types the term as an array), quoted or closely paraphrased, with where they are stated. Required when schema:license is https://w3id.org/ohdsi/gaia/license/see-conditions; optional otherwise.",
           "items": {
             "pattern": "^[\\s\\S]+$",
             "type": "string"
           },
           "minItems": 1,
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:dateModified": {
           "pattern": "^\\d{4}-\\d{2}-\\d{2}",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "schema:description": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "schema:distribution": {
           "items": {
             "$ref": "#/$defs/DataDownload"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:identifier": {
           "$ref": "#/$defs/Identifier"
         },
         "schema:license": {
-          "description": "Licence URI, or the publisher's terms as text when there is no URI. Optional in the recipe: a source with no stated licence is recorded as such in facts.json.",
+          "description": "Required. Licence addresses (IRIs), never text. Use the licence's own address (Creative Commons, SPDX, Open Government Licence, the publisher's licence page) when the publisher states one for the dataset or its collection. When the publisher words its terms without a licence address, use https://w3id.org/ohdsi/gaia/license/see-conditions and put the words in schema:conditionsOfAccess. When the publisher states no terms at all, use https://w3id.org/ohdsi/gaia/license/not-stated. See \"Recipe licence convention\" in schema/README.md.",
           "items": {
+            "pattern": "^https?://\\S+$",
             "type": "string"
           },
           "minItems": 1,
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:name": {
           "type": "string"
         },
         "schema:publisher": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Publisher"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Publisher",
           "description": "The publisher as CDIF 2.0 expects it (its Organization definition: @type is a list that contains schema:Organization, and schema:name or schema:identifier is present). Here the name is required."
         },
         "schema:subjectOf": {
           "$ref": "#/$defs/CatalogRecord"
         },
         "schema:url": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "schema:variableMeasured": {
           "items": {
@@ -1424,6 +1238,7 @@
         "schema:identifier",
         "schema:name",
         "schema:version",
+        "schema:license",
         "schema:variableMeasured",
         "gaia:representation",
         "schema:subjectOf"
@@ -1460,10 +1275,7 @@
       "properties": {
         "schema:unitCode": {
           "description": "A QUDT unit URI (or a UCUM code). Not an OMOP concept id.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "schema:value": {
           "type": "number"
@@ -1563,26 +1375,17 @@
       "properties": {
         "gaia:credential": {
           "pattern": "^[A-Z][A-Z0-9_]*$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "gaia:method": {
           "$ref": "#/$defs/RetrievalMethodEnum"
         },
         "gaia:priorVersionsAvailable": {
           "description": "Whether the source can return an earlier version of the file.",
-          "type": [
-            "boolean",
-            "null"
-          ]
+          "type": "boolean"
         },
         "gaia:url": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -1645,14 +1448,7 @@
       "description": "",
       "properties": {
         "attr_concept_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1678,14 +1474,7 @@
           ]
         },
         "attr_end_date": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1711,14 +1500,7 @@
           ]
         },
         "attr_source_value": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1770,14 +1552,7 @@
           ]
         },
         "qualifier_source_value": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1803,14 +1578,7 @@
           ]
         },
         "unit_source_value": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1836,14 +1604,7 @@
           ]
         },
         "value_as_concept_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1869,14 +1630,7 @@
           ]
         },
         "value_as_number": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1902,14 +1656,7 @@
           ]
         },
         "value_as_string": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -1935,14 +1682,7 @@
           ]
         },
         "value_source_value": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -2002,10 +1742,7 @@
               }
             ]
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         }
       },
       "required": [
@@ -2020,14 +1757,7 @@
       "description": "",
       "properties": {
         "geom_local_epsg": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -2053,14 +1783,7 @@
           ]
         },
         "geom_local_value": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -2086,14 +1809,7 @@
           ]
         },
         "geom_name": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/Any"
-            },
-            {
-              "type": "null"
-            }
-          ],
+          "$ref": "#/$defs/Any",
           "oneOf": [
             {
               "$ref": "#/$defs/PieceColumn"
@@ -2183,10 +1899,7 @@
       "description": "How staged rows become rows of geom_<source> (v0.3 geom_spec).",
       "properties": {
         "distinct": {
-          "type": [
-            "boolean",
-            "null"
-          ]
+          "type": "boolean"
         },
         "select": {
           "$ref": "#/$defs/V1GeomSelect"
@@ -2212,10 +1925,7 @@
               }
             ]
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         }
       },
       "required": [
@@ -2240,30 +1950,17 @@
           "$ref": "#/$defs/V1Key"
         },
         "placeKey": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/PlaceKey"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/PlaceKey"
         },
         "through": {
           "description": "One source id: a mapping source (gaia:representation mapping) the join goes through. The staging key is looked up in the mapping source's from-value and the to-value is matched to the geometry. When present, \"to\" is required, and both through and to must be entries of the variable's gaia:attachesTo (that second rule is a cross-field check: tools/check_join_to.py).",
           "pattern": "^[a-z0-9_]+$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "to": {
           "description": "The one source id the key joins to. Required when gaia:attachesTo has more than one entry, and then must be one of them (that second rule is a cross-field check: tools/check_join_to.py).",
           "pattern": "^[a-z0-9_]+$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -2300,10 +1997,7 @@
           "type": "array"
         },
         "separator": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -2321,41 +2015,23 @@
             "pattern": "^[\\s\\S]+$",
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "delimiter": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "encoding": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "quote": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "skip_lines": {
           "minimum": 0,
-          "type": [
-            "integer",
-            "null"
-          ]
+          "type": "integer"
         },
         "source_crs": {
-          "type": [
-            "integer",
-            "null"
-          ]
+          "type": "integer"
         }
       },
       "title": "V1Read",
@@ -2366,19 +2042,13 @@
       "description": "One variable, both a schema.org PropertyValue and a CDIF InstanceVariable.",
       "properties": {
         "@id": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "@type": {
           "items": {
             "type": "string"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "cdif:physicalDataType": {
           "$ref": "#/$defs/PhysicalDataTypeEnum"
@@ -2393,35 +2063,19 @@
             "type": "string"
           },
           "minItems": 1,
-          "type": [
-            "array",
-            "null"
-          ],
+          "type": "array",
           "uniqueItems": true
         },
         "gaia:attrSpec": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/V1AttrSpec"
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "$ref": "#/$defs/V1AttrSpec"
         },
         "gaia:band": {
           "minimum": 1,
-          "type": [
-            "integer",
-            "null"
-          ]
+          "type": "integer"
         },
         "gaia:dateFormat": {
           "pattern": "^(?!(?:[^Y]*Y){5})(?!.*Y[^Y]+Y)(?!(?:[^D]*D){3})(?!.*D[^D]+D)(?!.*MON.*MON)(?!.*MON.*M(?!ON))(?!.*M(?!ON).*MON)(?!(?:.*M(?!ON)){3})(?!.*M(?!ON)[^M]+M(?!ON))(?:YYYY|YY|MON|MM|DD|M|D|[-/. _])+\\*?$",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "gaia:missing": {
           "description": "The strings that mean \"no value\" for this variable. At least one. Exported as cdi:nullSequence in the catalog record (export not built).",
@@ -2429,21 +2083,16 @@
             "type": "string"
           },
           "minItems": 1,
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "gaia:validity": {
+          "$ref": "#/$defs/Any",
           "anyOf": [
             {
               "$ref": "#/$defs/PeriodValidity"
             },
             {
               "$ref": "#/$defs/StaticValidity"
-            },
-            {
-              "type": "null"
             }
           ]
         },
@@ -2452,28 +2101,16 @@
           "items": {
             "$ref": "#/$defs/CodeLabel"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:description": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         },
         "schema:maxValue": {
-          "type": [
-            "number",
-            "null"
-          ]
+          "type": "number"
         },
         "schema:minValue": {
-          "type": [
-            "number",
-            "null"
-          ]
+          "type": "number"
         },
         "schema:name": {
           "type": "string"
@@ -2482,17 +2119,11 @@
           "items": {
             "$ref": "#/$defs/IriRef"
           },
-          "type": [
-            "array",
-            "null"
-          ]
+          "type": "array"
         },
         "schema:unitCode": {
           "description": "A QUDT unit URI (or a UCUM code). Not an OMOP concept id.",
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string"
         }
       },
       "required": [
@@ -2796,6 +2427,25 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "properties": {
+          "schema:license": {
+            "contains": {
+              "const": "https://w3id.org/ohdsi/gaia/license/see-conditions"
+            }
+          }
+        },
+        "required": [
+          "schema:license"
+        ]
+      },
+      "then": {
+        "required": [
+          "schema:conditionsOfAccess"
+        ]
+      }
     }
   ],
   "description": "One recipe, a schema.org Dataset carrying the four layers.",
@@ -2815,229 +2465,122 @@
       "type": "array"
     },
     "cdif:hasPrimaryKey": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Key"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/Key"
     },
     "gaia:boundaryLevel": {
       "description": "The administrative or statistical level the boundaries stand for, as text.",
       "pattern": "^[\\s\\S]+$",
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "gaia:crsAssumed": {
       "description": "True when the publisher states no datum for a longitude and latitude pair in a table (CSV, xlsx, a table in a database) and geosparql:crs EPSG:4326 is an assumption, not a statement. Allowed only when geosparql:crs is EPSG:4326 and the geometry is built with point_from (rule below, and tools/check_cross_i.py). A file that declares its own CRS never carries it. Absent means the CRS is stated.",
-      "type": [
-        "boolean",
-        "null"
-      ]
+      "type": "boolean"
     },
     "gaia:derivation": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Derivation"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/Derivation"
     },
     "gaia:files": {
       "items": {
         "$ref": "#/$defs/FileEntry"
       },
       "minItems": 1,
-      "type": [
-        "array",
-        "null"
-      ]
+      "type": "array"
     },
     "gaia:geomSpec": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/V1GeomSpec"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/V1GeomSpec"
     },
     "gaia:geometryType": {
       "$ref": "#/$defs/GeometryTypeEnum"
     },
     "gaia:labelColumn": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "gaia:mapSpec": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/MapSpec"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/MapSpec"
     },
     "gaia:placeKey": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/PlaceKey"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/PlaceKey"
     },
     "gaia:read": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/V1Read"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/V1Read"
     },
     "gaia:representation": {
       "$ref": "#/$defs/RepresentationEnum"
     },
     "gaia:retrieval": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Retrieval"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/Retrieval"
     },
     "gaia:updateFrequency": {
       "description": "How often the publisher updates the source, in the publisher's words or one of: never, annual, monthly, as_needed. Optional: not needed to load.",
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "gaia:validity": {
+      "$ref": "#/$defs/Any",
       "anyOf": [
         {
           "$ref": "#/$defs/PeriodValidity"
         },
         {
           "$ref": "#/$defs/StaticValidity"
-        },
-        {
-          "type": "null"
         }
       ]
     },
     "geocr:spatialResolution": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Resolution"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/Resolution"
     },
     "geocr:temporalResolution": {
       "pattern": "^P(\\d+Y)?(\\d+M)?(\\d+W)?(\\d+D)?$",
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "geosparql:crs": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/CrsRef"
-        },
-        {
-          "type": "null"
-        }
-      ]
+      "$ref": "#/$defs/CrsRef"
     },
     "schema:conditionsOfAccess": {
-      "description": "The publisher's access terms as text (a list of texts, as schema:license is, because CDIF 2.0 types the term as an array), when there is no licence address. Optional. Written from the inventory or from facts.json by tools/fill_licence.py, with the evidence address kept in facts.json.",
+      "description": "The publisher's access terms as text (a list of texts, as schema:license is, because CDIF 2.0 types the term as an array), quoted or closely paraphrased, with where they are stated. Required when schema:license is https://w3id.org/ohdsi/gaia/license/see-conditions; optional otherwise.",
       "items": {
         "pattern": "^[\\s\\S]+$",
         "type": "string"
       },
       "minItems": 1,
-      "type": [
-        "array",
-        "null"
-      ]
+      "type": "array"
     },
     "schema:dateModified": {
       "pattern": "^\\d{4}-\\d{2}-\\d{2}",
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "schema:description": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "schema:distribution": {
       "items": {
         "$ref": "#/$defs/DataDownload"
       },
-      "type": [
-        "array",
-        "null"
-      ]
+      "type": "array"
     },
     "schema:identifier": {
       "$ref": "#/$defs/Identifier"
     },
     "schema:license": {
-      "description": "Licence URI, or the publisher's terms as text when there is no URI. Optional in the recipe: a source with no stated licence is recorded as such in facts.json.",
+      "description": "Required. Licence addresses (IRIs), never text. Use the licence's own address (Creative Commons, SPDX, Open Government Licence, the publisher's licence page) when the publisher states one for the dataset or its collection. When the publisher words its terms without a licence address, use https://w3id.org/ohdsi/gaia/license/see-conditions and put the words in schema:conditionsOfAccess. When the publisher states no terms at all, use https://w3id.org/ohdsi/gaia/license/not-stated. See \"Recipe licence convention\" in schema/README.md.",
       "items": {
+        "pattern": "^https?://\\S+$",
         "type": "string"
       },
       "minItems": 1,
-      "type": [
-        "array",
-        "null"
-      ]
+      "type": "array"
     },
     "schema:name": {
       "type": "string"
     },
     "schema:publisher": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/Publisher"
-        },
-        {
-          "type": "null"
-        }
-      ],
+      "$ref": "#/$defs/Publisher",
       "description": "The publisher as CDIF 2.0 expects it (its Organization definition: @type is a list that contains schema:Organization, and schema:name or schema:identifier is present). Here the name is required."
     },
     "schema:subjectOf": {
       "$ref": "#/$defs/CatalogRecord"
     },
     "schema:url": {
-      "type": [
-        "string",
-        "null"
-      ]
+      "type": "string"
     },
     "schema:variableMeasured": {
       "items": {
@@ -3059,6 +2602,7 @@
     "schema:identifier",
     "schema:name",
     "schema:version",
+    "schema:license",
     "schema:variableMeasured",
     "gaia:representation",
     "schema:subjectOf"

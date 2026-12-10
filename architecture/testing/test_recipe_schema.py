@@ -78,7 +78,7 @@ PLANTED = [
     ('neither retrieval nor derivation', 'mdc_hospitals', drop('gaia:retrieval'), 'is not valid under any of the given schemas'),
     ('both retrieval and derivation', 'mdc_2021_nlcd_land_cover',
      put(['gaia:retrieval'], {'gaia:method': 'manual'}), 'is valid under each of'),
-    ('download without a URL', 'synthetic_raster_annual', drop('gaia:retrieval', 'gaia:url'), 'is not valid under any of the given schemas'),
+    ('download without a URL', 'synthetic_raster_annual', drop('gaia:retrieval', 'gaia:url'), "'gaia:url' is a required property"),
     ('credential that is a value, not a name', PM25, put(['gaia:retrieval', 'gaia:credential'], 'my token 123'), 'my token 123'),
     ('Postgres type with the xsd prefix', 'mdc_hospitals',
      lambda d: d['schema:variableMeasured'][0].update({'cdif:physicalDataType': 'xsd:int4'}), 'xsd:int4'),
@@ -92,6 +92,11 @@ PLANTED = [
     ('unknown derivation method', 'mdc_2021_nlcd_land_cover', put(['gaia:derivation', 'gaia:method'], 'blur'), 'blur'),
     ('empty version (schema i: the version is text, not a date, but not empty)', 'synthetic_raster_annual', put(['schema:version'], ''), "''"),
     ('CRS as a bare code', 'mdc_hospitals', put(['geosparql:crs'], {'@id': 'EPSG:4326'}), 'EPSG:4326'),
+    # licence convention (schema/README.md): required, addresses only, the terms' words go in schema:conditionsOfAccess
+    ('no licence', 'mdc_hospitals', drop('schema:license'), "'schema:license' is a required property"),
+    ('licence written as text', 'mdc_hospitals', put(['schema:license'], ['CC BY 4.0']), 'CC BY 4.0'),
+    ('see-conditions without the conditions', 'mdc_hospitals',
+     put(['schema:license'], ['https://w3id.org/ohdsi/gaia/license/see-conditions']), "'schema:conditionsOfAccess' is a required property"),
 ]
 
 
@@ -108,13 +113,37 @@ def test_planted_error_is_caught(name, recipe, change, expected):
     ('vector without a label column (schema i: optional)', 'mdc_hospitals', drop('gaia:labelColumn')),
     ('no validity (schema i: optional)', 'mdc_hospitals', drop('gaia:validity')),
     ('no update frequency (schema i: optional)', 'mdc_hospitals', drop('gaia:updateFrequency')),
-    ('no licence (schema i: optional)', 'mdc_hospitals', drop('schema:license')),
     ('version as text (schema i)', 'synthetic_raster_annual', put(['schema:version'], 'v2024.1 (final)')),
+    ('licence not stated by the publisher', 'mdc_hospitals', put(['schema:license'], ['https://w3id.org/ohdsi/gaia/license/not-stated'])),
+    ('licence terms in words', 'mdc_hospitals', lambda d: d.update({
+        'schema:license': ['https://w3id.org/ohdsi/gaia/license/see-conditions'],
+        'schema:conditionsOfAccess': ['Free to use with attribution (publisher terms page, read 2026-12-11).']})),
 ], ids=lambda x: x if isinstance(x, str) else None)
 def test_what_schema_i_relaxed_is_valid(what, recipe, change):
     doc = copy.deepcopy(load(recipe))
     change(doc)
     assert errors(doc) == [], what
+
+
+# An explicit null is refused everywhere: JSON-LD drops a null value, so it says nothing that leaving the key out does not.
+# Leave an optional key out instead. (The generator is run with include_null=False.)
+@pytest.mark.parametrize('what,recipe,keys', [
+    ('label column', 'mdc_hospitals', ['gaia:labelColumn']),
+    ('description', 'mdc_hospitals', ['schema:description']),
+    ('update frequency', 'mdc_hospitals', ['gaia:updateFrequency']),
+    ('licence', 'mdc_hospitals', ['schema:license']),
+    ('credential inside retrieval', PM25, ['gaia:retrieval', 'gaia:credential']),
+    ('unit of a variable', 'mdc_hospitals', ['schema:variableMeasured', 0, 'schema:unitCode']),
+], ids=lambda x: x if isinstance(x, str) else None)
+def test_explicit_null_is_refused(what, recipe, keys):
+    doc = copy.deepcopy(load(recipe))
+    put(keys, None)(doc)
+    assert errors(doc), f'{what}: null accepted'
+
+
+def test_generated_schema_allows_no_null():
+    text = json.dumps(SCHEMA)
+    assert '"null"' not in text
 
 
 def test_generated_schema_is_current():

@@ -13,6 +13,7 @@ description: >-
   they exist, and with a gaia: term for the facts no standard carries. The JSON keys are the
   prefixed names (see `alias`); `slot_uri` is the term the key stands for. Classes are
   closed, so a misspelt gaia: key is an error, which CDIF's own schema would let through.
+  No value may be an explicit null: JSON-LD drops a null, so leave an optional key out instead.
 
   Layers: 1 dataset (schema.org, SOSO, CDIF discovery), 2 variables (CDIF data description),
   3 physical structure (CDIF/GeoCroissant: files, bands, layout), 4 Gaia (geometry, joins,
@@ -186,10 +187,16 @@ slots:
     alias: 'schema:license'
     slot_uri: schema:license
     range: string
+    pattern: '^https?://\S+$'
     multivalued: true
     minimum_cardinality: 1
     description: >-
-      Licence URI, or the publisher's terms as text when there is no URI. Optional in the recipe: a source with no stated licence is recorded as such in facts.json.
+      Required. Licence addresses (IRIs), never text. Use the licence's own address (Creative Commons, SPDX,
+      Open Government Licence, the publisher's licence page) when the publisher states one for the dataset or its
+      collection. When the publisher words its terms without a licence address, use
+      https://w3id.org/ohdsi/gaia/license/see-conditions and put the words in schema:conditionsOfAccess.
+      When the publisher states no terms at all, use https://w3id.org/ohdsi/gaia/license/not-stated.
+      See "Recipe licence convention" in schema/README.md.
   crs:
     alias: 'geosparql:crs'
     slot_uri: geosparql:crs
@@ -261,7 +268,7 @@ slots:
     multivalued: true
     minimum_cardinality: 1
     description: >-
-      The publisher's access terms as text (a list of texts, as schema:license is, because CDIF 2.0 types the term as an array), when there is no licence address. Optional. Written from the inventory or from facts.json by tools/fill_licence.py, with the evidence address kept in facts.json.
+      The publisher's access terms as text (a list of texts, as schema:license is, because CDIF 2.0 types the term as an array), quoted or closely paraphrased, with where they are stated. Required when schema:license is https://w3id.org/ohdsi/gaia/license/see-conditions; optional otherwise.
 
   # --- layer 2: variables (CDIF data description)
   variable_measured:
@@ -716,7 +723,9 @@ classes:
            "then": {"required": ["geosparql:crs", "gaia:geomSpec"],
                     "properties": {"geosparql:crs": {"type": "object", "required": ["@id"], "properties": {"@id": {"const": "http://www.opengis.net/def/crs/EPSG/0/4326"}}},
                                    "gaia:geomSpec": {"type": "object", "required": ["select"], "properties": {"select": {"type": "object", "required": ["geom_local_value"],
-                                       "properties": {"geom_local_value": {"type": "object", "required": ["point_from"]}}}}}}}}
+                                       "properties": {"geom_local_value": {"type": "object", "required": ["point_from"]}}}}}}}},
+          {"if": {"properties": {"schema:license": {"contains": {"const": "https://w3id.org/ohdsi/gaia/license/see-conditions"}}}, "required": ["schema:license"]},
+           "then": {"required": ["schema:conditionsOfAccess"]}}
         ]
     slots:
       - jsonld_context
@@ -759,6 +768,7 @@ classes:
       identifier: {required: true}
       name: {required: true}
       version: {required: true}
+      license: {required: true}
       variable_measured: {required: true}
       representation: {required: true}
       subject_of: {required: true}
