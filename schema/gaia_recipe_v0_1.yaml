@@ -227,7 +227,7 @@ slots:
     inlined_as_list: true
     minimum_cardinality: 1
     description: >-
-      The profiles the record conforms to. The recipe format marker is authored. The CDIF entries are not authored: tools/stamp_conformance.py adds them when the recipe validates against CDIF 2.0 and removes them when it does not.
+      The profiles the record conforms to. The recipe format marker is authored and must include https://w3id.org/ohdsi/gaia/recipe/0.1, the profile gaiaDB reads. The CDIF entries are not authored: tools/stamp_conformance.py adds them when the recipe validates against CDIF 2.0 and removes them when it does not.
   update_frequency:
     alias: 'gaia:updateFrequency'
     range: string
@@ -725,7 +725,9 @@ classes:
                                    "gaia:geomSpec": {"type": "object", "required": ["select"], "properties": {"select": {"type": "object", "required": ["geom_local_value"],
                                        "properties": {"geom_local_value": {"type": "object", "required": ["point_from"]}}}}}}}},
           {"if": {"properties": {"schema:license": {"contains": {"const": "https://w3id.org/ohdsi/gaia/license/see-conditions"}}}, "required": ["schema:license"]},
-           "then": {"required": ["schema:conditionsOfAccess"]}}
+           "then": {"required": ["schema:conditionsOfAccess"]}},
+          {"properties": {"schema:subjectOf": {"properties": {"dcterms:conformsTo": {
+              "contains": {"required": ["@id"], "properties": {"@id": {"const": "https://w3id.org/ohdsi/gaia/recipe/0.1"}}}}}}}}
         ]
     slots:
       - jsonld_context

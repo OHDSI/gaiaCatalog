@@ -95,6 +95,10 @@ PLANTED = [
     # licence convention (schema/README.md): required, addresses only, the terms' words go in schema:conditionsOfAccess
     ('no licence', 'mdc_hospitals', drop('schema:license'), "'schema:license' is a required property"),
     ('licence written as text', 'mdc_hospitals', put(['schema:license'], ['CC BY 4.0']), 'CC BY 4.0'),
+    # the profile marker: a recipe declares https://w3id.org/ohdsi/gaia/recipe/0.1 (what gaiaDB's loader reads)
+    ('profile marker of another version', 'mdc_hospitals',
+     lambda d: d['schema:subjectOf'].__setitem__('dcterms:conformsTo', [{'@id': 'https://w3id.org/ohdsi/gaia/recipe/0.2'}]),
+     'does not contain items matching'),
     ('see-conditions without the conditions', 'mdc_hospitals',
      put(['schema:license'], ['https://w3id.org/ohdsi/gaia/license/see-conditions']), "'schema:conditionsOfAccess' is a required property"),
 ]
@@ -249,7 +253,7 @@ GPOS = [("POSITIVE g: the mapping recipe as it is", mp, lambda x: None), ("POSIT
         ("POSITIVE g: conditionsOfAccess as a one-entry list", geo, lambda x: x.__setitem__('schema:conditionsOfAccess', ['free use with attribution'])),
         ("POSITIVE g: a mapping recipe with a qualifier", mp, lambda x: x['gaia:mapSpec'].__setitem__('qualifier', {'column': 'STATE_NAME'})),
         ("POSITIVE g: a mapping side keyed on a key piece with a vintage", mp, lambda x: x['gaia:mapSpec']['to'].update({'vintage': '2020', 'value': {'key': {'parts': [{'column': 'STATE'}]}}})),
-        ("POSITIVE g: a recipe with no CDIF entries in conformsTo", geo, lambda x: x['schema:subjectOf'].__setitem__('dcterms:conformsTo', [{'@id': 'https://w3id.org/ohdsi/gaia/recipe/0.2'}]))]
+        ("POSITIVE g: a recipe with no CDIF entries in conformsTo", geo, lambda x: x['schema:subjectOf'].__setitem__('dcterms:conformsTo', [{'@id': 'https://w3id.org/ohdsi/gaia/recipe/0.1'}]))]
 
 pf = L('us_epa_nei', 'us_epa_nei')       # a table recipe built with point_from, EPSG:4326, label column with a space
 gtype = lambda x, vals: x['gaia:geomSpec'].__setitem__('where', x['gaia:geomSpec'].get('where', []) + [{'geometry_type_in': vals}])

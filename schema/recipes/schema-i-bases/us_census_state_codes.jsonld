@@ -66,7 +66,7 @@
     "@id": "https://w3id.org/cdif/data_description/2.0"
    },
    {
-    "@id": "https://w3id.org/ohdsi/gaia/recipe/0.2"
+    "@id": "https://w3id.org/ohdsi/gaia/recipe/0.1"
    }
   ],
   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_census_state_codes/metadata",

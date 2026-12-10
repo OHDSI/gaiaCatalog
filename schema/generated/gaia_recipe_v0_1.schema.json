@@ -25,7 +25,7 @@
           "type": "array"
         },
         "dcterms:conformsTo": {
-          "description": "The profiles the record conforms to. The recipe format marker is authored. The CDIF entries are not authored: tools/stamp_conformance.py adds them when the recipe validates against CDIF 2.0 and removes them when it does not.",
+          "description": "The profiles the record conforms to. The recipe format marker is authored and must include https://w3id.org/ohdsi/gaia/recipe/0.1, the profile gaiaDB reads. The CDIF entries are not authored: tools/stamp_conformance.py adds them when the recipe validates against CDIF 2.0 and removes them when it does not.",
           "items": {
             "$ref": "#/$defs/IriRef"
           },
@@ -1082,6 +1082,26 @@
             "required": [
               "schema:conditionsOfAccess"
             ]
+          }
+        },
+        {
+          "properties": {
+            "schema:subjectOf": {
+              "properties": {
+                "dcterms:conformsTo": {
+                  "contains": {
+                    "required": [
+                      "@id"
+                    ],
+                    "properties": {
+                      "@id": {
+                        "const": "https://w3id.org/ohdsi/gaia/recipe/0.1"
+                      }
+                    }
+                  }
+                }
+              }
+            }
           }
         }
       ],
@@ -2445,6 +2465,26 @@
         "required": [
           "schema:conditionsOfAccess"
         ]
+      }
+    },
+    {
+      "properties": {
+        "schema:subjectOf": {
+          "properties": {
+            "dcterms:conformsTo": {
+              "contains": {
+                "required": [
+                  "@id"
+                ],
+                "properties": {
+                  "@id": {
+                    "const": "https://w3id.org/ohdsi/gaia/recipe/0.1"
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   ],
