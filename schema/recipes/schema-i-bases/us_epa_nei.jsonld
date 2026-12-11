@@ -1,0 +1,431 @@
+{
+ "@context": {
+  "schema": "http://schema.org/",
+  "cdif": "https://w3id.org/cdif/",
+  "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
+  "geocr": "http://mlcommons.org/croissant/geocr/",
+  "geosparql": "http://www.opengis.net/ont/geosparql#",
+  "dcterms": "http://purl.org/dc/terms/",
+  "spdx": "http://spdx.org/rdf/terms#",
+  "gaia": "https://w3id.org/ohdsi/gaia/",
+  "dcat": "http://www.w3.org/ns/dcat#",
+  "prov": "http://www.w3.org/ns/prov#"
+ },
+ "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei",
+ "@type": [
+  "schema:Dataset"
+ ],
+ "schema:identifier": {
+  "@type": [
+   "schema:PropertyValue"
+  ],
+  "schema:propertyID": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/"
+  },
+  "schema:value": "us_epa_nei"
+ },
+ "schema:name": "2020 National Emissions Inventory (NEI): emissions summaries by facility",
+ "schema:version": "not stated by the publisher",
+ "schema:publisher": {
+  "@type": [
+   "schema:Organization"
+  ],
+  "schema:name": "US EPA"
+ },
+ "schema:url": "https://www.epa.gov/air-emissions-inventories/2020-nei-supporting-data-and-summaries",
+ "gaia:representation": "vector",
+ "gaia:validity": {
+  "gaia:start": "2020-01-01",
+  "gaia:end": "2020-12-31"
+ },
+ "gaia:retrieval": {
+  "gaia:method": "download_unzip",
+  "gaia:url": "https://gaftp.epa.gov/air/nei/nei_facility_summaries/2020_nei_facility_summary.zip"
+ },
+ "schema:subjectOf": {
+  "dcterms:conformsTo": [
+   {
+    "@id": "https://w3id.org/cdif/core/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/discovery/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/data_description/2.0"
+   },
+   {
+    "@id": "https://w3id.org/ohdsi/gaia/recipe/0.1"
+   }
+  ],
+  "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/metadata",
+  "@type": [
+   "schema:Dataset"
+  ],
+  "schema:additionalType": [
+   {
+    "@id": "dcat:CatalogRecord"
+   }
+  ],
+  "schema:about": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei"
+  },
+  "schema:dateModified": "2026-11-20"
+ },
+ "geosparql:crs": {
+  "@id": "http://www.opengis.net/def/crs/EPSG/0/4326"
+ },
+ "gaia:crsAssumed": true,
+ "gaia:geometryType": "point",
+ "gaia:labelColumn": "site name",
+ "gaia:files": [
+  {
+   "gaia:path": "2020_NEI_Facility_summary/2020_NEI_Facility_summary.csv",
+   "gaia:sha256": "763fcbad4226211c2b7b3f3da9e509be6be13b54e0e3e9f20e3d16d6943144dd"
+  }
+ ],
+ "gaia:geomSpec": {
+  "distinct": true,
+  "select": {
+   "geom_source_value": {
+    "column": "eis facility id"
+   },
+   "geom_source_coding": {
+    "constant": "EIS facility id (Emissions Inventory System; the page does not define it)"
+   },
+   "geom_name": {
+    "column": "site name"
+   },
+   "geom_local_value": {
+    "point_from": {
+     "lon": "site longitude",
+     "lat": "site latitude"
+    }
+   },
+   "geom_local_epsg": {
+    "constant": 4326
+   }
+  }
+ },
+ "schema:variableMeasured": [
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/eis facility id",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "eis facility id",
+   "cdif:role": "UnitIdentifier",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/site name",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "site name",
+   "cdif:role": "Descriptor",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/site latitude",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "site latitude",
+   "cdif:role": "Dimension",
+   "cdif:physicalDataType": "float8"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/site longitude",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "site longitude",
+   "cdif:role": "Dimension",
+   "cdif:physicalDataType": "float8"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/pollutant code",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "pollutant code",
+   "cdif:role": "Dimension",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/NOx",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "NOx",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "schema:unitCode": "TON",
+   "gaia:attachesTo": [
+    "us_epa_nei"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "NOx"
+     },
+     "value_source_value": {
+      "column": "total emissions"
+     },
+     "value_as_number": {
+      "column": "total emissions"
+     },
+     "attr_start_date": {
+      "constant": "2020-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2020-12-31"
+     },
+     "unit_source_value": {
+      "constant": "TON"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "eis facility id"
+       }
+      ]
+     }
+    },
+    "where": [
+     {
+      "column": "pollutant code",
+      "equals": "NOX"
+     }
+    ]
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/PM25Primary",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "PM25Primary",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "schema:unitCode": "TON",
+   "gaia:attachesTo": [
+    "us_epa_nei"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "PM25Primary"
+     },
+     "value_source_value": {
+      "column": "total emissions"
+     },
+     "value_as_number": {
+      "column": "total emissions"
+     },
+     "attr_start_date": {
+      "constant": "2020-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2020-12-31"
+     },
+     "unit_source_value": {
+      "constant": "TON"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "eis facility id"
+       }
+      ]
+     }
+    },
+    "where": [
+     {
+      "column": "pollutant code",
+      "equals": "PM25-PRI"
+     }
+    ]
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/SO2",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "SO2",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "schema:unitCode": "TON",
+   "gaia:attachesTo": [
+    "us_epa_nei"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "SO2"
+     },
+     "value_source_value": {
+      "column": "total emissions"
+     },
+     "value_as_number": {
+      "column": "total emissions"
+     },
+     "attr_start_date": {
+      "constant": "2020-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2020-12-31"
+     },
+     "unit_source_value": {
+      "constant": "TON"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "eis facility id"
+       }
+      ]
+     }
+    },
+    "where": [
+     {
+      "column": "pollutant code",
+      "equals": "SO2"
+     }
+    ]
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/VOC",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "VOC",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "schema:unitCode": "TON",
+   "gaia:attachesTo": [
+    "us_epa_nei"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "VOC"
+     },
+     "value_source_value": {
+      "column": "total emissions"
+     },
+     "value_as_number": {
+      "column": "total emissions"
+     },
+     "attr_start_date": {
+      "constant": "2020-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2020-12-31"
+     },
+     "unit_source_value": {
+      "constant": "TON"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "eis facility id"
+       }
+      ]
+     }
+    },
+    "where": [
+     {
+      "column": "pollutant code",
+      "equals": "VOC"
+     }
+    ]
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_epa_nei/var/CO",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "CO",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "schema:unitCode": "TON",
+   "gaia:attachesTo": [
+    "us_epa_nei"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "CO"
+     },
+     "value_source_value": {
+      "column": "total emissions"
+     },
+     "value_as_number": {
+      "column": "total emissions"
+     },
+     "attr_start_date": {
+      "constant": "2020-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2020-12-31"
+     },
+     "unit_source_value": {
+      "constant": "TON"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "eis facility id"
+       }
+      ]
+     }
+    },
+    "where": [
+     {
+      "column": "pollutant code",
+      "equals": "CO"
+     }
+    ]
+   }
+  }
+ ],
+ "schema:dateModified": "2026-11-21",
+ "schema:distribution": [
+  {
+   "@type": [
+    "schema:DataDownload"
+   ],
+   "schema:contentUrl": "https://gaftp.epa.gov/air/nei/nei_facility_summaries/2020_nei_facility_summary.zip"
+  }
+ ],
+ "schema:license": [
+  "https://w3id.org/ohdsi/gaia/license/not-stated"
+ ],
+ "schema:conditionsOfAccess": [
+  "inventory class public_domain_us_federal; no licence statement on the pages read"
+ ]
+}

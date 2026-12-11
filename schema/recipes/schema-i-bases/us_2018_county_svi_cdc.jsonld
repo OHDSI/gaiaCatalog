@@ -1,0 +1,303 @@
+{
+ "@context": {
+  "schema": "http://schema.org/",
+  "cdif": "https://w3id.org/cdif/",
+  "cdi": "http://ddialliance.org/Specification/DDI-CDI/1.0/RDF/",
+  "geocr": "http://mlcommons.org/croissant/geocr/",
+  "geosparql": "http://www.opengis.net/ont/geosparql#",
+  "dcterms": "http://purl.org/dc/terms/",
+  "spdx": "http://spdx.org/rdf/terms#",
+  "gaia": "https://w3id.org/ohdsi/gaia/",
+  "dcat": "http://www.w3.org/ns/dcat#",
+  "prov": "http://www.w3.org/ns/prov#"
+ },
+ "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc",
+ "@type": [
+  "schema:Dataset"
+ ],
+ "schema:identifier": {
+  "@type": [
+   "schema:PropertyValue"
+  ],
+  "schema:propertyID": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/"
+  },
+  "schema:value": "us_2018_county_svi_cdc"
+ },
+ "schema:name": "CDC/ATSDR Social Vulnerability Index 2018, US counties",
+ "schema:version": "2026-11-19",
+ "schema:license": [
+  "https://creativecommons.org/publicdomain/mark/1.0/"
+ ],
+ "gaia:representation": "table",
+ "gaia:validity": {
+  "gaia:start": "2018",
+  "gaia:end": "2018"
+ },
+ "gaia:updateFrequency": "never",
+ "gaia:retrieval": {
+  "gaia:method": "download_unzip",
+  "gaia:url": "https://svi.cdc.gov/Documents/Data/2018/db/states_counties/SVI_2018_US_county.zip"
+ },
+ "schema:subjectOf": {
+  "dcterms:conformsTo": [
+   {
+    "@id": "https://w3id.org/cdif/core/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/discovery/2.0"
+   },
+   {
+    "@id": "https://w3id.org/cdif/data_description/2.0"
+   },
+   {
+    "@id": "https://w3id.org/ohdsi/gaia/recipe/0.1"
+   }
+  ],
+  "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc/metadata",
+  "@type": [
+   "schema:Dataset"
+  ],
+  "schema:additionalType": [
+   {
+    "@id": "dcat:CatalogRecord"
+   }
+  ],
+  "schema:about": {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc"
+  },
+  "schema:dateModified": "2026-11-19"
+ },
+ "gaia:files": [
+  {
+   "gaia:path": "SVI2018_US_county.gdb",
+   "gaia:sha256": "82d310a4f408826bec4b26c27482dbcdc344264e823b5641ecb542f9033c25f8"
+  }
+ ],
+ "schema:variableMeasured": [
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc/var/FIPS",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "FIPS",
+   "cdif:role": "UnitIdentifier",
+   "cdif:physicalDataType": "varchar"
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc/var/AREA_SQMI",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "AREA_SQMI",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "gaia:attachesTo": [
+    "us_2018_county_tl"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "AREA_SQMI"
+     },
+     "value_source_value": {
+      "column": "AREA_SQMI"
+     },
+     "value_as_number": {
+      "column": "AREA_SQMI"
+     },
+     "attr_start_date": {
+      "constant": "2018-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2018-12-31"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "FIPS"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc/var/E_TOTPOP",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "E_TOTPOP",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "gaia:attachesTo": [
+    "us_2018_county_tl"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "E_TOTPOP"
+     },
+     "value_source_value": {
+      "column": "E_TOTPOP"
+     },
+     "value_as_number": {
+      "column": "E_TOTPOP"
+     },
+     "attr_start_date": {
+      "constant": "2018-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2018-12-31"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "FIPS"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc/var/M_TOTPOP",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "M_TOTPOP",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "gaia:attachesTo": [
+    "us_2018_county_tl"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "M_TOTPOP"
+     },
+     "value_source_value": {
+      "column": "M_TOTPOP"
+     },
+     "value_as_number": {
+      "column": "M_TOTPOP"
+     },
+     "attr_start_date": {
+      "constant": "2018-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2018-12-31"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "FIPS"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc/var/E_HU",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "E_HU",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "gaia:attachesTo": [
+    "us_2018_county_tl"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "E_HU"
+     },
+     "value_source_value": {
+      "column": "E_HU"
+     },
+     "value_as_number": {
+      "column": "E_HU"
+     },
+     "attr_start_date": {
+      "constant": "2018-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2018-12-31"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "FIPS"
+       }
+      ]
+     }
+    }
+   }
+  },
+  {
+   "@id": "https://w3id.org/ohdsi/gaia/recipe/us_2018_county_svi_cdc/var/M_HU",
+   "@type": [
+    "schema:PropertyValue",
+    "cdi:InstanceVariable"
+   ],
+   "schema:name": "M_HU",
+   "cdif:role": "Measure",
+   "cdif:physicalDataType": "float8",
+   "gaia:attachesTo": [
+    "us_2018_county_tl"
+   ],
+   "gaia:attrSpec": {
+    "select": {
+     "attr_source_value": {
+      "constant": "M_HU"
+     },
+     "value_source_value": {
+      "column": "M_HU"
+     },
+     "value_as_number": {
+      "column": "M_HU"
+     },
+     "attr_start_date": {
+      "constant": "2018-01-01"
+     },
+     "attr_end_date": {
+      "constant": "2018-12-31"
+     }
+    },
+    "join": {
+     "key": {
+      "parts": [
+       {
+        "column": "FIPS"
+       }
+      ]
+     }
+    }
+   }
+  }
+ ],
+ "schema:dateModified": "2026-11-19",
+ "schema:distribution": [
+  {
+   "@type": [
+    "schema:DataDownload"
+   ],
+   "schema:contentUrl": "https://svi.cdc.gov/Documents/Data/2018/db/states_counties/SVI_2018_US_county.zip"
+  }
+ ]
+}

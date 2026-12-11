@@ -1,3 +1,6 @@
 # Python packages for validating the catalog against schema/gaia_catalog.yaml
 # (python3 -m venv .venv-schema && .venv-schema/bin/pip install -r schema/requirements.txt)
-linkml>=1.9
+# Pinned: build_recipe_schema.py --check compares against a file generated with linkml 1.9.6;
+# later releases (e.g. 1.12.1) write different JSON Schema and the check fails.
+linkml==1.9.6
+linkml-runtime==1.9.5
